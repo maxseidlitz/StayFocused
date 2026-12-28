@@ -1,8 +1,10 @@
 <p align="center">
-  <img src="docs/banner.png" alt="StayFocused" width="100%">
+  <img src="docs/banner.tr.png" alt="StayFocused" width="100%">
 </p>
 
 <p align="center"><a href="README.md">English</a> · <a href="README.de.md">Deutsch</a> · <b>Türkçe</b></p>
+
+<p align="center"><a href="https://maxseidlitz.github.io/StayFocused/?lang=tr"><b>🌐 Web sitesi</b></a></p>
 
 <p align="center">
   <a href="https://github.com/maxseidlitz/StayFocused/releases/latest/download/StayFocused.dmg"><img alt="Mac için indir" src="https://img.shields.io/badge/%E2%AC%87%EF%B8%8F_Mac_i%C3%A7in_indir-StayFocused.dmg-2EA44F?style=for-the-badge" height="48"></a>
@@ -48,12 +50,12 @@ Uygulama İngilizce açılır. Dili panelin altından **Türkçe** yapabilirsin.
 
 | Yeni görev | Çalışıyor |
 | :---: | :---: |
-| <img src="docs/auswahl.png" width="340" alt="Yeni görev"> | <img src="docs/laufend.png" width="340" alt="Çalışıyor"> |
+| <img src="docs/screenshots/tr/auswahl.png" width="340" alt="Yeni görev"> | <img src="docs/screenshots/tr/laufend.png" width="340" alt="Çalışıyor"> |
 
-<img src="docs/warnung.png" alt="Tam ekran uyarı" width="100%">
-<p align="center"><img src="docs/historie.png" width="520" alt="Geçmiş"></p>
+<img src="docs/screenshots/tr/warnung.png" alt="Tam ekran uyarı" width="100%">
+<p align="center"><img src="docs/screenshots/tr/historie.png" width="520" alt="Geçmiş"></p>
 
-<sub>Görüntüler örnek verilerle Almanca arayüzü gösterir.</sub>
+<sub>Uygulamadan gerçek ekran görüntüleri, örnek verilerle.</sub>
 
 ## Gizlilik ve güvenlik
 

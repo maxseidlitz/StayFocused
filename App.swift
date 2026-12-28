@@ -9,6 +9,7 @@ let neutralApps: Set<String> = [
     "com.apple.Spotlight",
 ]
 
+#if !SCREENSHOTS   // Tests/Screenshots.swift bringt einen eigenen Start mit
 @main
 enum Main {
     static func main() {
@@ -19,6 +20,7 @@ enum Main {
         app.run()
     }
 }
+#endif
 
 final class Controller: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSWindowDelegate, ObservableObject {
     @Published var history = History(url: FileManager.default

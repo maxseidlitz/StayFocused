@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StayFocused – One task. Your apps. Nothing else.</title>
+<meta name="description" content="A free, open-source macOS menu bar app that calls you back when you drift away from your task.">
+<meta property="og:title" content="StayFocused">
+<meta property="og:description" content="One task. Your apps. Nothing else.">
+<meta property="og:image" content="https://maxseidlitz.github.io/StayFocused/img/banner.png">
+<meta name="theme-color" content="#0d0a22">
+<link rel="icon" href="img/icon.png">
+<style>
+:root{--bg:#0d0a22;--card:rgba(255,255,255,.055);--line:rgba(255,255,255,.11);--text:#f3f1ff;--dim:#aaa6c9;--blue:#4a9dff;--coral:#ff6b5c;--red:#ff4245;--green:#5cbf45}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(60vw 50vh at 85% -5%,rgba(52,133,228,.45),transparent 70%),radial-gradient(55vw 55vh at -5% 20%,rgba(86,52,190,.40),transparent 70%)}
+a{color:var(--blue);text-decoration:none}
+.wrap{max-width:1080px;margin-inline:auto;padding-inline:22px}
+nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);background:rgba(13,10,34,.6);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:14px;height:62px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--text);margin-right:auto}
+.brand img{width:30px;height:30px}
+.langs{display:flex;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:3px}
+.langs button{font:inherit;font-size:13px;color:var(--dim);background:none;border:0;border-radius:99px;padding:3px 11px;cursor:pointer}
+.langs button[aria-pressed=true]{background:var(--blue);color:#fff}
+.gh{color:var(--dim);font-size:15px}
+header{text-align:center;padding:84px 0 36px}
+h1{font-size:clamp(40px,7.4vw,84px);line-height:1.04;letter-spacing:-.035em;font-weight:800}
+h1 em{font-style:normal;background:linear-gradient(100deg,var(--coral),#c08bff 55%,var(--blue));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{max-width:620px;margin:22px auto 34px;color:var(--dim);font-size:clamp(17px,2.2vw,20px)}
+.btn{display:inline-flex;align-items:center;gap:10px;font-weight:700;border-radius:99px;padding:15px 30px;color:#fff;background:linear-gradient(135deg,#3d8bff,#6a4bff);box-shadow:0 10px 40px rgba(75,110,255,.45);transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 16px 50px rgba(75,110,255,.6)}
+.fine{margin-top:14px;font-size:14px;color:var(--dim)}
+h2{font-size:clamp(28px,4.4vw,44px);letter-spacing:-.025em;text-align:center;line-height:1.15}
+.sub{text-align:center;color:var(--dim);margin:12px auto 40px;max-width:560px}
+section{padding:72px 0}
+
+/* Interactive demo */
+.mac{position:relative;border-radius:22px;overflow:hidden;border:1px solid var(--line);aspect-ratio:16/10;background:linear-gradient(35deg,#171040,#2b1d70 45%,#3579c9);box-shadow:0 40px 100px rgba(0,0,0,.55);container-type:inline-size;font-size:1.55cqw}
+.bar{display:flex;justify-content:flex-end;align-items:center;gap:1.4em;height:2.6em;padding:0 1.2em;background:rgba(0,0,0,.34);font-variant-numeric:tabular-nums;font-weight:600}
+.win{position:absolute;left:16%;right:16%;top:13%;bottom:26%;border-radius:1em;background:#f7f6fb;color:#222;overflow:hidden;box-shadow:0 1.5em 4em rgba(0,0,0,.4)}
+.win b{display:block;padding:.7em 1em;background:#e9e7f1;text-align:center;font-size:.95em}
+.win .body{padding:2em 2.4em}
+.win .body i{display:block;height:.8em;border-radius:1em;background:#d8d5e6;margin-bottom:1em}
+.dock{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);display:flex;gap:1em;padding:.8em 1em;border-radius:1.6em;background:rgba(255,255,255,.18);border:1px solid var(--line);z-index:6}
+.dock button{width:4.6em;height:4.6em;border-radius:1.1em;border:0;cursor:pointer;font:inherit;background:#fff;position:relative;transition:transform .15s}
+.dock button span{font-size:2.5em;line-height:1}
+.dock button:hover{transform:translateY(-.5em) scale(1.08)}
+.dock button.ok::after{content:"✓";position:absolute;right:-.4em;top:-.4em;width:1.6em;height:1.6em;border-radius:50%;background:var(--green);color:#fff;font-size:.9em;line-height:1.6em;font-weight:800}
+.alarm{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);box-shadow:inset 0 0 0 .8em var(--red);opacity:0;visibility:hidden;transition:opacity .18s,visibility .18s}
+.alarm.on{opacity:1;visibility:visible}
+.alarm div{background:rgba(28,26,34,.95);border:1px solid var(--line);border-radius:2em;padding:2em 3em;text-align:center;transform:scale(.9);transition:transform .25s cubic-bezier(.2,1.6,.4,1)}
+.alarm.on div{transform:none}
+.alarm strong{display:block;font-size:4em;color:var(--red);line-height:1.15;font-weight:900}
+.alarm p{font-size:1.6em;margin:.3em 0 1em;font-weight:600}
+.alarm button{font:inherit;font-size:1.2em;font-weight:700;color:#fff;background:var(--red);border:0;border-radius:99px;padding:.6em 1.6em;cursor:pointer}
+.hint{text-align:center;color:var(--dim);margin-top:18px;font-size:15px}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px}
+.card .ico{font-size:30px}
+.card h3{font-size:19px;margin:10px 0 6px}
+.card p{color:var(--dim);font-size:15.5px}
+.tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:28px}
+.tabs button{font:inherit;font-size:15px;color:var(--dim);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:8px 20px;cursor:pointer}
+.tabs button[aria-selected=true]{background:#fff;color:#17123a;font-weight:700}
+.stage{height:600px;display:flex;align-items:center;justify-content:center}
+.stage img{max-width:100%;max-height:100%;filter:drop-shadow(0 30px 50px rgba(0,0,0,.55));animation:pop .35s ease}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.98)}}
+ol{list-style:none;counter-reset:s;max-width:720px;margin:0 auto;display:grid;gap:14px}
+ol li{counter-increment:s;display:flex;gap:18px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 22px}
+ol li::before{content:counter(s);flex:0 0 34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#3d8bff,#6a4bff);display:grid;place-items:center;font-weight:800}
+.note{max-width:720px;margin:20px auto 0;color:var(--dim);font-size:15px;border-left:3px solid var(--coral);padding-left:16px}
+.center{text-align:center}
+footer{border-top:1px solid var(--line);padding:34px 0;color:var(--dim);font-size:14px;text-align:center}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .7s,transform .7s}
+.reveal.in{opacity:1;transform:none}
+@media(max-width:700px){.gh{display:none}.mac{aspect-ratio:4/5;font-size:2.9cqw}.win{left:6%;right:6%}.stage{height:480px}header{padding-top:52px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}}
+</style>
+<noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="brand" href="#"><img src="img/icon.png" alt="">StayFocused</a>
+  <a class="gh" href="https://github.com/maxseidlitz/StayFocused">GitHub</a>
+  <div class="langs" role="group" aria-label="Language">
+    <button data-lang="en">EN</button><button data-lang="de">DE</button><button data-lang="tr">TR</button>
+  </div>
+</div></nav>
+
+<main>
+<header class="wrap">
+  <h1 data-i="h1">One task. Your apps.<br><em>Nothing else.</em></h1>
+  <p class="lead" data-i="lead">A tiny Mac menu bar app for everyone who jumps from A to B to C. Drift away, and your whole screen calls you back.</p>
+  <a class="btn" href="https://github.com/maxseidlitz/StayFocused/releases/latest/download/StayFocused.dmg">⬇ <span data-i="dl">Download for Mac</span></a>
+  <p class="fine" data-i="fine">Free · open source · macOS 26 (Tahoe) or newer</p>
+</header>
+
+<div class="wrap reveal">
+  <div class="mac">
+    <div class="bar"><span>◎ <span data-i="task">Study chapter 3</span> · <span id="clock">25:00</span></span></div>
+    <div class="win"><b id="title"></b><div class="body"><i style="width:55%"></i><i></i><i style="width:92%"></i><i style="width:74%"></i><i></i><i style="width:40%"></i></div></div>
+    <div class="alarm" id="alarm" role="alert"><div>
+      <strong data-i="goback">Go back!</strong>
+      <p><span data-i="focuson">Focus on:</span> <span data-i="task">Study chapter 3</span></p>
+      <button id="back" data-i="backbtn">Back to my task</button>
+    </div></div>
+    <div class="dock">
+      <button class="ok" data-app="📝 Editor" aria-label="Editor"><span>📝</span></button>
+      <button class="ok" data-app="📄 PDF" aria-label="PDF"><span>📄</span></button>
+      <button data-app="💬 Chat" aria-label="Chat"><span>💬</span></button>
+      <button data-app="🎬 Video" aria-label="Video"><span>🎬</span></button>
+      <button data-app="🎮 Games" aria-label="Games"><span>🎮</span></button>
+    </div>
+  </div>
+  <p class="hint" data-i="hint">👆 Try it: click an app in the dock that has no green check.</p>
+</div>
+
+<section class="wrap">
+  <h2 class="reveal" data-i="f_h">Small app. Clear signal.</h2>
+  <p class="sub reveal" data-i="f_sub">It doesn’t lock anything. You can still look something up, you just notice that you did.</p>
+  <div class="grid">
+    <div class="card reveal"><div class="ico">🎯</div><h3 data-i="f1h">Always in sight</h3><p data-i="f1">Task and remaining time sit in your menu bar.</p></div>
+    <div class="card reveal"><div class="ico">🪟</div><h3 data-i="f2h">Clean start</h3><p data-i="f2">Every app you didn’t allow is hidden when you begin.</p></div>
+    <div class="card reveal"><div class="ico">🚨</div><h3 data-i="f3h">Hard to ignore</h3><p data-i="f3">A full-screen reminder on every display, even over full-screen apps.</p></div>
+    <div class="card reveal"><div class="ico">📊</div><h3 data-i="f4h">Honest history</h3><p data-i="f4">Time per app, split into focus and distraction.</p></div>
+    <div class="card reveal"><div class="ico">🔒</div><h3 data-i="f5h">Stays on your Mac</h3><p data-i="f5">No network, no account, no tracking. No screen recording or accessibility permission.</p></div>
+    <div class="card reveal"><div class="ico">🌍</div><h3 data-i="f6h">Three languages</h3><p data-i="f6">English, German and Turkish.</p></div>
+  </div>
+</section>
+
+<section class="wrap reveal">
+  <h2 data-i="s_h">See it in action</h2>
+  <p class="sub" data-i="s_sub">Real screenshots from the app, with sample data.</p>
+  <div class="tabs" role="tablist">
+    <button role="tab" data-shot="auswahl" aria-selected="true" data-i="t1">New task</button>
+    <button role="tab" data-shot="laufend" aria-selected="false" data-i="t2">Running</button>
+    <button role="tab" data-shot="warnung" aria-selected="false" data-i="t3">Reminder</button>
+    <button role="tab" data-shot="historie" aria-selected="false" data-i="t4">History</button>
+  </div>
+  <div class="stage"><img id="shot" src="img/en/auswahl.png" alt="New task"></div>
+</section>
+
+<section class="wrap" id="install">
+  <h2 class="reveal" data-i="i_h">Installed in one minute</h2>
+  <p class="sub reveal" data-i="i_sub">No terminal needed.</p>
+  <ol>
+    <li class="reveal"><span data-i="i1"><a href="https://github.com/maxseidlitz/StayFocused/releases/latest/download/StayFocused.dmg">Download StayFocused.dmg</a> and open it.</span></li>
+    <li class="reveal"><span data-i="i2">Drag <b>StayFocused</b> onto <b>Applications</b>.</span></li>
+    <li class="reveal"><span data-i="i3">Open it from Applications. macOS says it can’t verify the app: click <b>Done</b> (not “Move to Trash”).</span></li>
+    <li class="reveal"><span data-i="i4">Open <b>System Settings → Privacy &amp; Security</b>, scroll down and click <b>Open Anyway</b>. Done: look for ◎ in your menu bar.</span></li>
+  </ol>
+  <p class="note reveal" data-i="i_note">Why steps 3 and 4? The app isn’t notarized by Apple (that needs a paid developer account), so macOS asks once. The DMG is built from the public source code by GitHub Actions.</p>
+</section>
+
+<section class="wrap center reveal">
+  <h2 data-i="c_h">Your next 25 minutes belong to one thing.</h2>
+  <p class="sub" data-i="fine">Free · open source · macOS 26 (Tahoe) or newer</p>
+  <a class="btn" href="https://github.com/maxseidlitz/StayFocused/releases/latest/download/StayFocused.dmg">⬇ <span data-i="dl">Download for Mac</span></a>
+</section>
+</main>
+
+<footer><div class="wrap">MIT License · <a href="https://github.com/maxseidlitz/StayFocused" data-i="src">Source code on GitHub</a></div></footer>
+
+<script>
+const T = {
+de:{h1:'Ein Task. Deine Apps.<br><em>Sonst nichts.</em>',lead:'Eine kleine Menüleisten-App für alle, die von A nach B nach C springen. Schweifst du ab, ruft dich der ganze Bildschirm zurück.',dl:'Für Mac herunterladen',fine:'Kostenlos · Open Source · macOS 26 (Tahoe) oder neuer',task:'Kapitel 3 lernen',goback:'Geh zurück!',focuson:'Kümmere dich um:',backbtn:'Zurück zur Aufgabe',hint:'👆 Probier’s aus: Klick im Dock auf eine App ohne grünen Haken.',f_h:'Kleine App. Klares Signal.',f_sub:'Sie sperrt nichts. Kurz nachsehen geht weiterhin, du merkst es nur.',f1h:'Immer im Blick',f1:'Task und Restzeit stehen in der Menüleiste.',f2h:'Sauberer Start',f2:'Beim Start werden alle nicht erlaubten Apps ausgeblendet.',f3h:'Nicht zu übersehen',f3:'Vollbild-Hinweis auf allen Bildschirmen, auch über Vollbild-Apps.',f4h:'Ehrliche Historie',f4:'Zeit pro App, getrennt nach Fokus und Ablenkung.',f5h:'Bleibt auf deinem Mac',f5:'Kein Netzwerk, kein Konto, kein Tracking. Keine Bildschirmaufnahme- oder Bedienungshilfen-Berechtigung.',f6h:'Drei Sprachen',f6:'Englisch, Deutsch und Türkisch.',s_h:'So sieht’s aus',s_sub:'Echte Screenshots der App, mit Beispieldaten.',t1:'Task anlegen',t2:'Läuft',t3:'Hinweis',t4:'Historie',i_h:'In einer Minute installiert',i_sub:'Ganz ohne Terminal.',i1:'<a href="https://github.com/maxseidlitz/StayFocused/releases/latest/download/StayFocused.dmg">StayFocused.dmg herunterladen</a> und öffnen.',i2:'<b>StayFocused</b> auf <b>Programme</b> (Applications) ziehen.',i3:'Aus Programme öffnen. macOS meldet, dass es die App nicht überprüfen kann: <b>Fertig</b> klicken (nicht „In den Papierkorb“).',i4:'<b>Systemeinstellungen → Datenschutz &amp; Sicherheit</b> öffnen, nach unten scrollen, <b>Dennoch öffnen</b> klicken. Fertig: Oben in der Menüleiste sitzt ◎. Die Sprache stellst du unten im Panel um.',i_note:'Warum Schritt 3 und 4? Die App ist nicht von Apple notarisiert (dafür braucht man ein kostenpflichtiges Entwicklerkonto), deshalb fragt macOS einmal nach. Die DMG baut GitHub Actions aus dem öffentlichen Quellcode.',c_h:'Deine nächsten 25 Minuten gehören einer Sache.',src:'Quellcode auf GitHub'},
+tr:{h1:'Tek görev. Kendi uygulamaların.<br><em>Başka hiçbir şey.</em>',lead:'A\'dan B\'ye, B\'den C\'ye atlayanlar için küçük bir Mac menü çubuğu uygulaması. Dikkatin dağılırsa tüm ekran seni geri çağırır.',dl:'Mac için indir',fine:'Ücretsiz · açık kaynak · macOS 26 (Tahoe) veya üzeri',task:'3. bölümü çalış',goback:'Geri dön!',focuson:'Odaklan:',backbtn:'Göreve dön',hint:'👆 Dene: Dock\'ta yeşil işareti olmayan bir uygulamaya tıkla.',f_h:'Küçük uygulama. Net sinyal.',f_sub:'Hiçbir şeyi kilitlemez. Kısaca bakabilirsin, sadece farkında olursun.',f1h:'Hep gözünün önünde',f1:'Görev ve kalan süre menü çubuğunda durur.',f2h:'Temiz başlangıç',f2:'Başlarken izin vermediğin tüm uygulamalar gizlenir.',f3h:'Gözden kaçmaz',f3:'Tüm ekranlarda, tam ekran uygulamaların üzerinde bile uyarı.',f4h:'Dürüst geçmiş',f4:'Uygulama başına süre, odak ve dağınıklık ayrı.',f5h:'Mac\'inde kalır',f5:'Ağ yok, hesap yok, izleme yok. Ekran kaydı veya erişilebilirlik izni istemez.',f6h:'Üç dil',f6:'İngilizce, Almanca ve Türkçe.',s_h:'Nasıl görünüyor?',s_sub:'Uygulamadan gerçek ekran görüntüleri, örnek verilerle.',t1:'Yeni görev',t2:'Çalışıyor',t3:'Uyarı',t4:'Geçmiş',i_h:'Bir dakikada kurulur',i_sub:'Terminale gerek yok.',i1:'<a href="https://github.com/maxseidlitz/StayFocused/releases/latest/download/StayFocused.dmg">StayFocused.dmg dosyasını indir</a> ve aç.',i2:'<b>StayFocused</b>\'ı <b>Applications</b> (Uygulamalar) klasörüne sürükle.',i3:'Uygulamalar\'dan aç. macOS uygulamayı doğrulayamadığını söyler: <b>Bitti</b>\'ye tıkla (“Çöp Sepeti\'ne Taşı” değil).',i4:'<b>Sistem Ayarları → Gizlilik ve Güvenlik</b> bölümünü aç, aşağı kaydır, <b>Yine de Aç</b>\'a tıkla. Hazır: menü çubuğunda ◎ görünür. Dili panelin altından değiştirebilirsin.',i_note:'3. ve 4. adım neden gerekli? Uygulama Apple tarafından onaylanmadı (ücretli geliştirici hesabı gerekir), bu yüzden macOS bir kez sorar. DMG, herkese açık kaynak koddan GitHub Actions ile oluşturulur.',c_h:'Sonraki 25 dakikan tek bir işe ait.',src:'GitHub\'da kaynak kod'}
+};
+const $$ = s => [...document.querySelectorAll(s)], $ = s => document.querySelector(s);
+T.en = {}; $$('[data-i]').forEach(e => T.en[e.dataset.i] = e.innerHTML);
+
+let lang = 'en', shot = 'auswahl';
+function store(v){ try { if (v) localStorage.setItem('lang', v); return localStorage.getItem('lang'); } catch { return null; } }
+function showShot(){
+  const img = $('#shot');
+  img.src = `img/${lang}/${shot}.png`;
+  img.alt = $(`[data-shot=${shot}]`).textContent;
+  img.style.animation = 'none'; img.offsetWidth; img.style.animation = '';
+}
+function setLang(l){
+  lang = T[l] ? l : 'en';
+  document.documentElement.lang = lang;
+  $$('[data-i]').forEach(e => e.innerHTML = T[lang][e.dataset.i]);
+  $$('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
+  showShot();
+}
+$$('[data-lang]').forEach(b => b.onclick = () => { store(b.dataset.lang); setLang(b.dataset.lang); });
+$$('[data-shot]').forEach(b => b.onclick = () => {
+  shot = b.dataset.shot;
+  $$('[data-shot]').forEach(x => x.setAttribute('aria-selected', x === b));
+  showShot();
+});
+
+// Demo
+const alarm = $('#alarm'), title = $('#title');
+let allowed = '📝 Editor';
+title.textContent = allowed;
+$$('[data-app]').forEach(b => b.onclick = () => {
+  title.textContent = b.dataset.app;
+  const ok = b.classList.contains('ok');
+  if (ok) allowed = b.dataset.app;
+  alarm.classList.toggle('on', !ok);
+});
+$('#back').onclick = () => { title.textContent = allowed; alarm.classList.remove('on'); };
+let left = 1500;
+setInterval(() => {
+  left = left > 0 ? left - 1 : 1500;
+  $('#clock').textContent = String(left / 60 | 0).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0');
+}, 1000);
+
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold: .12});
+$$('.reveal').forEach(e => io.observe(e));
+
+setLang(new URLSearchParams(location.search).get('lang') || store() || 'en');
+</script>
+</body>
+</html>
