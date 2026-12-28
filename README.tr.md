@@ -31,7 +31,7 @@ Hiçbir şeyi kilitlemez. Bir şeye kısaca bakabilirsin, sadece farkında olurs
 
 Hazır. Menü çubuğunun sağ üstünde hedef simgesi ◎ görünür.
 
-Uygulama İngilizce açılır. Dili panelin altından **Türkçe** yapabilirsin.
+Uygulama Mac'inin dilini kullanır. Dili Ayarlar'dan (⚙) değiştirebilirsin.
 
 > **3. ve 4. adım neden gerekli?** Uygulama Apple tarafından onaylanmadı (bunun için ücretli bir geliştirici hesabı gerekir), bu yüzden macOS bir kez sorar. Bunu yalnızca bu sayfadan indirdiğin DMG için yap.
 
@@ -43,8 +43,8 @@ Uygulama İngilizce açılır. Dili panelin altından **Türkçe** yapabilirsin.
 - ➕ Başka uygulamalara yalnızca sen izin verirsen
 - 📊 Geçmiş: uygulama başına süre, odak ve dikkat dağınıklığı ayrı
 - 😴 Uyku ve kilit ekranında duraklar
-- 🌍 İngilizce, Almanca, Türkçe
-- 🚀 Mac açılınca başlar (panelden kapatılabilir)
+- 🌍 İngilizce, Almanca, Türkçe: Mac'in dilini izler
+- 🚀 Mac açılınca başlar (Ayarlar'dan kapatılabilir)
 
 ## Ekran görüntüleri
 
@@ -78,7 +78,7 @@ gh attestation verify ~/Downloads/StayFocused.dmg -R maxseidlitz/StayFocused
 
 **Güncelleme:** uygulamadan çık (paneldeki ⏻), yeni DMG'yi indir ve Uygulamalar'daki uygulamanın üzerine yaz. macOS yine “Yine de Aç” ister.
 
-**Kaldırma:** “Açılışta başlat”ı kapat, çık, uygulamayı Çöp Sepeti'ne taşı. Geçmişi de silmek için `~/Library/Application Support/StayFocused` klasörünü kaldır.
+**Kaldırma:** Ayarlar'dan “Açılışta başlat”ı kapat, çık, uygulamayı Çöp Sepeti'ne taşı. Geçmişi de silmek için `~/Library/Application Support/StayFocused` klasörünü kaldır.
 
 ## Kendin derle
 

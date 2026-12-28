@@ -41,8 +41,8 @@ Done. Look for the target icon ◎ at the top right of your menu bar.
 - ➕ More apps only if you explicitly allow them
 - 📊 History: time per app, split into focus and distraction
 - 😴 Pauses during sleep and on the lock screen
-- 🌍 English, German, Turkish (switch at the bottom of the panel)
-- 🚀 Launches at login (switch it off in the panel)
+- 🌍 English, German, Turkish: follows your Mac’s language, changeable in Settings (⚙)
+- 🚀 Launches at login (switch it off in Settings)
 
 ## Screenshots
 
@@ -76,7 +76,7 @@ gh attestation verify ~/Downloads/StayFocused.dmg -R maxseidlitz/StayFocused
 
 **Update:** quit the app (⏻ in the panel), download the new DMG and replace the app in Applications. macOS asks for “Open Anyway” again.
 
-**Uninstall:** turn off “Launch at login”, quit, move the app to the Trash. To delete your history too, remove `~/Library/Application Support/StayFocused`.
+**Uninstall:** turn off “Launch at login” in Settings, quit, move the app to the Trash. To delete your history too, remove `~/Library/Application Support/StayFocused`.
 
 ## Build it yourself
 

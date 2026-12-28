@@ -31,7 +31,7 @@ Du brauchst einen Mac mit **macOS 26 (Tahoe) oder neuer** ( Menü → Über dies
 
 Fertig. Oben rechts in der Menüleiste sitzt jetzt die Zielscheibe ◎.
 
-Die Sprache ist zuerst Englisch. Umstellen kannst du sie unten im Panel.
+Die App nutzt die Sprache deines Macs. Ändern kannst du sie in den Einstellungen (⚙).
 
 > **Warum Schritt 3 und 4?** Die App ist nicht von Apple notarisiert (dafür braucht man ein kostenpflichtiges Entwicklerkonto), deshalb fragt macOS einmal nach. Mach das nur mit einer DMG von dieser Seite.
 
@@ -43,8 +43,8 @@ Die Sprache ist zuerst Englisch. Umstellen kannst du sie unten im Panel.
 - ➕ Weitere Apps gibst du nur ausdrücklich frei
 - 📊 Historie: Zeit pro App, getrennt nach Fokus und Ablenkung
 - 😴 Pause bei Ruhezustand und gesperrtem Bildschirm
-- 🌍 Englisch, Deutsch, Türkisch
-- 🚀 Startet mit dem Mac (im Panel abschaltbar)
+- 🌍 Englisch, Deutsch, Türkisch: folgt der Sprache des Macs
+- 🚀 Startet mit dem Mac (in den Einstellungen abschaltbar)
 
 ## Screenshots
 
@@ -78,7 +78,7 @@ gh attestation verify ~/Downloads/StayFocused.dmg -R maxseidlitz/StayFocused
 
 **Update:** App beenden (⏻ im Panel), neue DMG laden, App in Programme ersetzen. macOS fragt erneut nach „Dennoch öffnen“.
 
-**Entfernen:** „Beim Mac-Start öffnen“ ausschalten, beenden, App in den Papierkorb. Für die Historie zusätzlich `~/Library/Application Support/StayFocused` löschen.
+**Entfernen:** in den Einstellungen „Beim Mac-Start öffnen“ ausschalten, beenden, App in den Papierkorb. Für die Historie zusätzlich `~/Library/Application Support/StayFocused` löschen.
 
 ## Selbst bauen
 

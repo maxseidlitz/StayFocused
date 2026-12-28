@@ -49,15 +49,10 @@ struct PanelView: View {
             if let s = controller.session { RunningView(controller: controller, session: s) }
             else { SetupView(controller: controller) }
             Divider()
-            Picker(loc("Language", "Sprache", "Dil"), selection: Binding(
-                get: { controller.appLanguage }, set: { controller.setLanguage($0) })) {
-                ForEach(Language.allCases, id: \.self) { Text($0.name).tag($0) }
-            }
-            .pickerStyle(.segmented).labelsHidden().controlSize(.small)
             HStack {
-                Toggle(loc("Launch at login", "Beim Mac-Start öffnen", "Açılışta başlat"), isOn: Binding(
-                    get: { controller.autostart }, set: { controller.setAutostart($0) }))
-                    .toggleStyle(.switch).controlSize(.mini).font(.caption)
+                Button { controller.showSettings() } label: {
+                    Label(loc("Settings", "Einstellungen", "Ayarlar"), systemImage: "gearshape")
+                }
                 Spacer()
                 Button { controller.showHistory() } label: { Image(systemName: "chart.bar.fill") }.help(loc("History", "Historie", "Geçmiş"))
                 Button { NSApp.terminate(nil) } label: { Image(systemName: "power") }.help(loc("Quit", "Beenden", "Çıkış"))
@@ -67,6 +62,29 @@ struct PanelView: View {
         .padding(16)
         .frame(width: 320)
         .id(controller.appLanguage)   // alle Texte neu aufbauen
+    }
+}
+
+struct SettingsView: View {
+    @ObservedObject var controller: Controller
+    @State private var choice = chosenLanguage
+
+    var body: some View {
+        Form {
+            Picker(loc("Language", "Sprache", "Dil"), selection: $choice) {
+                Text(loc("System", "Systemsprache", "Sistem dili") + " (\(systemLanguage().name))").tag(Language?.none)
+                Divider()
+                ForEach(Language.allCases, id: \.self) { Text($0.name).tag(Language?.some($0)) }
+            }
+            Toggle(loc("Launch at login", "Beim Mac-Start öffnen", "Açılışta başlat"), isOn: Binding(
+                get: { controller.autostart }, set: { controller.setAutostart($0) }))
+        }
+        .formStyle(.grouped)
+        .scrollContentBackground(.hidden)
+        .onChange(of: choice) { _, new in controller.setLanguage(new) }
+        .id(controller.appLanguage)
+        .frame(width: 420, height: 170)
+        .background(.ultraThinMaterial)
     }
 }
 
