@@ -330,9 +330,11 @@ final class Controller: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSWi
         return w
     }
 
-    // Fokus an die vorherige App zurückgeben
+    // Fokus an die vorherige App zurückgeben, außer es ist noch ein Fenster offen
     func windowWillClose(_ notification: Notification) {
-        DispatchQueue.main.async { NSApp.hide(nil) }
+        DispatchQueue.main.async {
+            if ![self.historyWindow, self.settingsWindow].contains(where: { $0?.isVisible == true }) { NSApp.hide(nil) }
+        }
     }
 }
 
