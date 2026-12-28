@@ -135,12 +135,11 @@ final class Controller: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSWi
         let t = Timer(timeInterval: 0.5, repeats: true) { [weak self] _ in self?.tick() }
         RunLoop.main.add(t, forMode: .common)
         timer = t
-        hideOthers()
         goBack()
         switched(to: NSWorkspace.shared.frontmostApplication)
     }
 
-    // Beim Start alles ausblenden, was nicht zum Task gehört (wie ⌘H, braucht keine Berechtigung)
+    // Beim Start und bei "Zurück zur Aufgabe" alles ausblenden, was nicht zum Task gehört (wie ⌘H, braucht keine Berechtigung)
     private func hideOthers() {
         for app in NSWorkspace.shared.runningApplications where app.activationPolicy == .regular {
             guard let id = app.bundleIdentifier, id != Bundle.main.bundleIdentifier,
@@ -229,6 +228,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSWi
 
     func goBack() {
         guard let s = session else { return }
+        hideOthers()
         let ids = [lastAllowed].compactMap { $0 } + s.allowed.map(\.id)
         let running = ids.first { !NSRunningApplication.runningApplications(withBundleIdentifier: $0).isEmpty }
         guard let id = running ?? ids.first,
