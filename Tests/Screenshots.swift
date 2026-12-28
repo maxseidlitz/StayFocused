@@ -21,14 +21,32 @@ enum Screenshots {
         app.run()
     }
 
-    // Scharfe Bilder: auf einen 2x-Modus schalten, falls der Bildschirm einen anbietet
+    static var display: CGVirtualDisplay?
+
+    // Scharfe Bilder: virtuellen 2x-Bildschirm anlegen und zum Hauptbildschirm machen
     static func useRetina() {
-        let id = CGMainDisplayID()
-        let options = [kCGDisplayShowDuplicateLowResolutionModes: true] as CFDictionary
-        let modes = CGDisplayCopyAllDisplayModes(id, options) as? [CGDisplayMode] ?? []
-        let retina = modes.filter { $0.pixelWidth == $0.width * 2 && $0.width >= 1024 && $0.height >= 700 }
-        print("Modes:", modes.map { "\($0.width)x\($0.height)@\($0.pixelWidth / max($0.width, 1))x" })
-        if let mode = retina.min(by: { $0.width < $1.width }) { print("set:", CGDisplaySetDisplayMode(id, mode, nil).rawValue) }
+        let d = CGVirtualDisplayDescriptor()
+        d.queue = .main
+        d.name = "Screenshots"
+        d.maxPixelsWide = 2880
+        d.maxPixelsHigh = 1800
+        d.sizeInMillimeters = CGSize(width: 330, height: 206)
+        d.vendorID = 0x1234
+        d.productID = 0x5678
+        d.serialNum = 1
+        let settings = CGVirtualDisplaySettings()
+        settings.hiDPI = 1
+        settings.modes = [CGVirtualDisplayMode(width: 1440, height: 900, refreshRate: 60)]
+        let virtual = CGVirtualDisplay(descriptor: d)
+        guard virtual.apply(settings) else { return print("virtual display failed") }
+        display = virtual
+
+        var config: CGDisplayConfigRef?
+        let old = CGMainDisplayID()
+        CGBeginDisplayConfiguration(&config)
+        CGConfigureDisplayOrigin(config, virtual.displayID, 0, 0)
+        CGConfigureDisplayOrigin(config, old, 1440, 0)
+        print("configure:", CGCompleteDisplayConfiguration(config, .forAppOnly).rawValue)
     }
 
     static func run() {
@@ -78,6 +96,7 @@ enum Screenshots {
               showBackdrop()
               overlay.showWarning(task: task, onBack: {}) },
             { capture("warnung", nil)
+              print("scale:", NSScreen.main!.backingScaleFactor)
               overlay.hide()
               backdrop.orderOut(nil)
               controller.session = nil

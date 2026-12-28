@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [claude/hopeful-faraday-6z3k7c]
-    paths: [Tests/Screenshots.swift, .github/workflows/screenshots.yml]
+    paths: [Tests/Screenshots.swift, Tests/VirtualDisplay.h, .github/workflows/screenshots.yml]
 
 permissions:
   contents: write
@@ -16,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: Build
-        run: swiftc -parse-as-library -D SCREENSHOTS Core.swift Overlay.swift Views.swift App.swift Tests/Screenshots.swift -o "$RUNNER_TEMP/screenshots"
+        run: swiftc -parse-as-library -D SCREENSHOTS -import-objc-header Tests/VirtualDisplay.h Core.swift Overlay.swift Views.swift App.swift Tests/Screenshots.swift -o "$RUNNER_TEMP/screenshots"
       - name: Capture
         run: |
           defaults write -g AppleAccentColor -int 3   # grün
@@ -29,6 +29,7 @@ jobs:
             done
             sleep 8
             "$RUNNER_TEMP/screenshots" "docs/screenshots/$lang" "$lang" -AppleLanguages "($lang)" -AppleLocale "$lang"
+            sips -Z 1600 "docs/screenshots/$lang/warnung.png" >/dev/null
           done
       - name: Commit
         run: |
