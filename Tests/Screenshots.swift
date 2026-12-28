@@ -37,8 +37,8 @@ enum Screenshots {
         let settings = CGVirtualDisplaySettings()
         settings.hiDPI = 1
         settings.modes = [CGVirtualDisplayMode(width: 1440, height: 900, refreshRate: 60)]
-        let virtual = CGVirtualDisplay(descriptor: d)
-        guard virtual.apply(settings) else { return print("virtual display failed") }
+        let optional: CGVirtualDisplay? = CGVirtualDisplay(descriptor: d)
+        guard let virtual = optional, virtual.apply(settings) else { return print("virtual display failed") }
         display = virtual
 
         var config: CGDisplayConfigRef?
