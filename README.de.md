@@ -38,7 +38,7 @@ Die Sprache ist zuerst Englisch. Umstellen kannst du sie unten im Panel.
 ## Funktionen
 
 - 🎯 Task und Restzeit in der Menüleiste, kein Dock-Symbol
-- 🪟 Beim Start werden alle nicht erlaubten Apps ausgeblendet
+- 🪟 Beim Start und bei „Zurück zur Aufgabe“ werden alle nicht erlaubten Apps ausgeblendet
 - 🚨 Vollbild-Hinweis auf allen Bildschirmen, Klicks neben der Karte gehen durch
 - ➕ Weitere Apps gibst du nur ausdrücklich frei
 - 📊 Historie: Zeit pro App, getrennt nach Fokus und Ablenkung

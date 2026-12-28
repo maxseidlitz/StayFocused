@@ -36,7 +36,7 @@ Done. Look for the target icon ◎ at the top right of your menu bar.
 ## Features
 
 - 🎯 Task and remaining time in the menu bar, no Dock icon
-- 🪟 All apps you didn’t allow are hidden when you start
+- 🪟 All apps you didn’t allow are hidden when you start, and again when you click “Back to my task”
 - 🚨 Full-screen reminder on every display; clicks next to the card pass through
 - ➕ More apps only if you explicitly allow them
 - 📊 History: time per app, split into focus and distraction

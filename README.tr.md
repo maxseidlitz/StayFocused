@@ -38,7 +38,7 @@ Uygulama İngilizce açılır. Dili panelin altından **Türkçe** yapabilirsin.
 ## Özellikler
 
 - 🎯 Görev ve kalan süre menü çubuğunda, Dock simgesi yok
-- 🪟 Başlarken izin verilmeyen tüm uygulamalar gizlenir
+- 🪟 Başlarken ve “Göreve dön”e tıklayınca izin verilmeyen tüm uygulamalar gizlenir
 - 🚨 Tüm ekranlarda tam ekran uyarı; kartın dışındaki tıklamalar geçer
 - ➕ Başka uygulamalara yalnızca sen izin verirsen
 - 📊 Geçmiş: uygulama başına süre, odak ve dikkat dağınıklığı ayrı
