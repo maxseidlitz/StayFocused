@@ -102,6 +102,9 @@ enum Screenshots {
               controller.session = nil
               controller.showHistory() },
             { capture("historie", NSApp.windows.first { $0.title == loc("History", "Historie", "Geçmiş") }!)
+              controller.setLanguage(nil)   // wie das System: hier per -AppleLanguages
+              controller.showSettings() },
+            { capture("einstellungen", NSApp.windows.first { $0.isVisible && $0.title == loc("Settings", "Einstellungen", "Ayarlar") }!)
               exit(0) },
         ])
     }
