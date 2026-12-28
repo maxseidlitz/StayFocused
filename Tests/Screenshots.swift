@@ -148,4 +148,3 @@ enum Screenshots {
         print("\(name): \(p.terminationStatus)")
     }
 }
-

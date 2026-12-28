@@ -4,8 +4,6 @@ name: Screenshots
 # legt die README-Bilder neu an und committet sie auf den gewählten Branch
 on:
   workflow_dispatch:
-  push:
-    branches: [claude/hopeful-faraday-6z3k7c]
 
 permissions:
   contents: write
