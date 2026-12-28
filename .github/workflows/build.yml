@@ -21,7 +21,11 @@ jobs:
         run: ./build.sh dmg
       - name: Check DMG
         run: |
-          hdiutil attach build/StayFocused.dmg -nobrowse -readonly -mountpoint "$RUNNER_TEMP/mnt"
+          # macOS-Runner melden direkt nach dem Bauen manchmal "Resource temporarily unavailable"
+          for i in 1 2 3 4 5; do
+            hdiutil attach build/StayFocused.dmg -nobrowse -readonly -mountpoint "$RUNNER_TEMP/mnt" && break
+            sleep 5
+          done
           codesign --verify --deep --strict --verbose=2 "$RUNNER_TEMP/mnt/StayFocused.app"
           lipo "$RUNNER_TEMP/mnt/StayFocused.app/Contents/MacOS/StayFocused" -verify_arch arm64 x86_64
           cp -R "$RUNNER_TEMP/mnt/StayFocused.app" /Applications/

@@ -1,0 +1,28 @@
+name: DMG preview
+on:
+  push:
+    branches: [claude/hopeful-faraday-6z3k7c]
+permissions:
+  contents: write
+jobs:
+  preview:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v5
+      - run: ./build.sh dmg
+      - name: Capture Finder window
+        run: |
+          defaults write -g AppleInterfaceStyle Dark
+          killall Finder; sleep 3
+          hdiutil attach build/StayFocused.dmg
+          open /Volumes/StayFocused
+          sleep 8
+          id=$(swift -e 'import CoreGraphics
+          let all = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as! [[String: Any]]
+          let w = all.first { $0["kCGWindowOwnerName"] as? String == "Finder" && $0["kCGWindowLayer"] as? Int == 0 }!
+          print(w["kCGWindowNumber"] as! Int)')
+          screencapture -x -o -l"$id" docs/dmg-preview.png
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/dmg-preview.png && git commit -m "DMG preview" && git push
