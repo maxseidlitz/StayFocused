@@ -1,6 +1,23 @@
 // Datenmodell und Speicherung (ohne UI, separat testbar)
 import Foundation
 
+// Sprache: Englisch ist Standard, Deutsch und Türkisch im Panel wählbar
+enum Language: String, CaseIterable {
+    case en, de, tr
+    var name: String { self == .en ? "English" : self == .de ? "Deutsch" : "Türkçe" }
+    var locale: Locale { Locale(identifier: rawValue) }
+}
+
+var language = Language(rawValue: UserDefaults.standard.string(forKey: "language") ?? "") ?? .en
+
+func loc(_ en: String, _ de: String, _ tr: String) -> String {
+    switch language {
+    case .en: return en
+    case .de: return de
+    case .tr: return tr
+    }
+}
+
 struct AppRef: Codable, Hashable, Identifiable {
     var id: String      // Bundle-ID
     var name: String
@@ -82,7 +99,8 @@ func clock(_ t: TimeInterval) -> String {
 
 func readable(_ t: TimeInterval) -> String {
     let s = Int(t.rounded())
-    if s < 60 { return "\(s) s" }
-    if s < 3600 { return "\(s / 60) min \(s % 60) s" }
-    return "\(s / 3600) h \(s / 60 % 60) min"
+    let sec = loc("s", "s", "sn"), min = loc("min", "min", "dk"), hour = loc("h", "h", "sa")
+    if s < 60 { return "\(s) \(sec)" }
+    if s < 3600 { return "\(s / 60) \(min) \(s % 60) \(sec)" }
+    return "\(s / 3600) \(hour) \(s / 60 % 60) \(min)"
 }

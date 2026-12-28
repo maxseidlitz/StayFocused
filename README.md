@@ -1,79 +1,89 @@
 <p align="center">
-  <img src="docs/banner.png" alt="StayFocused – Ein Task. Deine Apps. Sonst nichts." width="100%">
+  <img src="docs/banner.png" alt="StayFocused" width="100%">
+</p>
+
+<p align="center"><b>English</b> · <a href="README.de.md">Deutsch</a> · <a href="README.tr.md">Türkçe</a></p>
+
+<p align="center">
+  <a href="https://github.com/maxseidlitz/StayFocused/releases/latest/download/StayFocused.dmg"><img alt="Download for Mac" src="https://img.shields.io/badge/%E2%AC%87%EF%B8%8F_Download_for_Mac-StayFocused.dmg-2EA44F?style=for-the-badge" height="48"></a>
 </p>
 
 <p align="center">
-  <img alt="Swift" src="https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white">
   <img alt="macOS 26+" src="https://img.shields.io/badge/macOS-26%2B-000000?logo=apple&logoColor=white">
-  <img alt="SwiftUI" src="https://img.shields.io/badge/SwiftUI-%2B%20AppKit-0A84FF?logo=swift&logoColor=white">
-  <img alt="Liquid Glass" src="https://img.shields.io/badge/Design-Liquid%20Glass-7B61FF">
-  <img alt="Abhängigkeiten: keine" src="https://img.shields.io/badge/Abh%C3%A4ngigkeiten-keine-2EA44F">
-  <br>
-  <img alt="Top-Sprache" src="https://img.shields.io/github/languages/top/maxseidlitz/StayFocused">
-  <img alt="Code-Größe" src="https://img.shields.io/github/languages/code-size/maxseidlitz/StayFocused">
-  <img alt="Letzter Commit" src="https://img.shields.io/github/last-commit/maxseidlitz/StayFocused">
-  <a href="LICENSE"><img alt="Lizenz: MIT" src="https://img.shields.io/badge/Lizenz-MIT-blue"></a>
+  <img alt="Swift" src="https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white">
+  <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/License-MIT-blue"></a>
 </p>
 
-Eine kleine Menüleisten-App für macOS gegen das Springen von A nach B nach C. Du legst einen Task, eine Dauer und die erlaubten Apps fest. Wechselst du woandershin, sagt dir der ganze Bildschirm: **Geh zurück!**
+A small macOS menu bar app against jumping from A to B to C. You set a task, a duration and the allowed apps. If you switch to anything else, your whole screen tells you: **Go back!**
 
-Sie sperrt nichts. Kurz etwas nachsehen geht weiterhin, du merkst es nur.
+It doesn’t lock anything. You can still look something up quickly, you just notice that you did.
+
+## Install
+
+You need a Mac with **macOS 26 (Tahoe) or newer** ( menu → About This Mac). No Windows or older macOS.
+
+1. **[Download StayFocused.dmg](https://github.com/maxseidlitz/StayFocused/releases/latest/download/StayFocused.dmg)** and open it.
+2. Drag **StayFocused** onto **Applications**.
+3. Open StayFocused from Applications. macOS says it can’t verify the app: click **Done** (not “Move to Trash”).
+4. Open **System Settings → Privacy & Security**, scroll down and click **Open Anyway**, then confirm.
+
+Done. Look for the target icon ◎ at the top right of your menu bar.
+
+> **Why steps 3 and 4?** The app isn’t notarized by Apple (that requires a paid developer account), so macOS asks once. Only do this for a DMG you downloaded from this page.
+
+## Features
+
+- 🎯 Task and remaining time in the menu bar, no Dock icon
+- 🪟 All apps you didn’t allow are hidden when you start
+- 🚨 Full-screen reminder on every display; clicks next to the card pass through
+- ➕ More apps only if you explicitly allow them
+- 📊 History: time per app, split into focus and distraction
+- 😴 Pauses during sleep and on the lock screen
+- 🌍 English, German, Turkish (switch at the bottom of the panel)
+- 🚀 Launches at login (switch it off in the panel)
 
 ## Screenshots
 
-| Task anlegen | Läuft |
+| New task | Running |
 | :---: | :---: |
-| <img src="docs/auswahl.png" width="340" alt="Task, Dauer und erlaubte Apps wählen"> | <img src="docs/laufend.png" width="340" alt="Laufender Task mit Zeitring"> |
+| <img src="docs/auswahl.png" width="340" alt="New task"> | <img src="docs/laufend.png" width="340" alt="Running"> |
 
-### Der Hinweis
-<img src="docs/warnung.png" alt="Vollbild-Hinweis: Geh zurück!" width="100%">
+<img src="docs/warnung.png" alt="Full-screen reminder" width="100%">
+<p align="center"><img src="docs/historie.png" width="520" alt="History"></p>
 
-### Historie
-<p align="center"><img src="docs/historie.png" width="520" alt="Historie mit Fokus- und Ablenkungszeit"></p>
+<sub>Screenshots show the German interface with sample data.</sub>
 
-<sub>Screenshots mit Beispieldaten. Der Hintergrund hinter dem Hinweis ist ein Platzhalter.</sub>
+## Privacy and security
 
-## Funktionen
+- No network access, no accounts, no tracking
+- No Accessibility or Screen Recording permission
+- History stays on your Mac: `~/Library/Application Support/StayFocused/history.json`
+- The DMG is built from this source code by [GitHub Actions](.github/workflows/build.yml), not on someone’s laptop
 
-- 🎯 Task und Restzeit stehen in der Menüleiste, kein Dock-Symbol
-- 🪟 Beim Start werden alle nicht erlaubten Apps ausgeblendet
-- 🚨 Vollbild-Hinweis auf allen Bildschirmen, Klicks neben der Karte gehen durch
-- ➕ Weitere Apps gibst du nur ausdrücklich im Panel frei
-- 📊 Historie: Zeit pro App, getrennt nach Fokus und Ablenkung
-- 😴 Pause bei Ruhezustand und gesperrtem Bildschirm
-- 🚀 Startet auf Wunsch mit dem Mac
+Optional check: compare the first command with `StayFocused.dmg.sha256` on the [release page](https://github.com/maxseidlitz/StayFocused/releases/latest), or verify where the file was built with the second (needs the GitHub CLI).
 
-## Installation
+```bash
+shasum -a 256 ~/Downloads/StayFocused.dmg
+```
 
-Voraussetzungen: macOS 26 oder neuer und die Xcode Command Line Tools (`xcode-select --install`).
+```bash
+gh attestation verify ~/Downloads/StayFocused.dmg -R maxseidlitz/StayFocused
+```
+
+## Update and uninstall
+
+**Update:** quit the app (⏻ in the panel), download the new DMG and replace the app in Applications. macOS asks for “Open Anyway” again.
+
+**Uninstall:** turn off “Launch at login”, quit, move the app to the Trash. To delete your history too, remove `~/Library/Application Support/StayFocused`.
+
+## Build it yourself
+
+Needs the Xcode Command Line Tools (`xcode-select --install`). `./build.sh` installs into Applications, `./build.sh dmg` creates the DMG. To publish a new version, raise `VERSION` in `build.sh` and merge into `main`. Allowed apps are whole apps, not single windows or websites.
 
 ```bash
 git clone https://github.com/maxseidlitz/StayFocused.git
-cd StayFocused
-./build.sh
-open /Applications/StayFocused.app
 ```
 
-Beim ersten Start trägt sich die App als Anmeldeobjekt ein. Abschalten kannst du das unten im Panel.
-
-## Datenschutz
-
-Kein Netzwerkzugriff, keine Bedienungshilfen- oder Bildschirmaufnahme-Berechtigung. Die Historie liegt lokal in `~/Library/Application Support/StayFocused/history.json`.
-
-## Grenzen
-
-Erlaubt werden ganze Apps, nicht einzelne Fenster oder Websites.
-
-## Entwicklung
-
-| Datei | Inhalt |
-| --- | --- |
-| `App.swift` | Menüleiste, Sitzung, App-Wechsel |
-| `Views.swift` | Panel und Historie |
-| `Overlay.swift` | Vollbild-Hinweis |
-| `Core.swift` | Datenmodell und Speicherung |
-| `Icon.swift` | erzeugt das App-Icon |
-
 ```bash
-swiftc Core.swift Tests/main.swift -o /tmp/stayfocused-test && /tmp/stayfocused-test
+cd StayFocused && ./build.sh
 ```

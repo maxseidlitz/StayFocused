@@ -26,6 +26,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSWi
         .appendingPathComponent("StayFocused/history.json"))
     @Published var session: Session?
     @Published var autostart = SMAppService.mainApp.status == .enabled
+    @Published private(set) var appLanguage = language
     private let popover = NSPopover()
     private var clickMonitor: Any?
 
@@ -68,10 +69,14 @@ final class Controller: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSWi
             center.addObserver(forName: begin, object: nil, queue: .main) { [weak self] _ in self?.away(key, true) }
             center.addObserver(forName: end, object: nil, queue: .main) { [weak self] _ in self?.away(key, false) }
         }
-        // Autostart einmalig einschalten; danach gilt der Schalter im Panel
-        if !UserDefaults.standard.bool(forKey: "autostartSet") {
+        // Autostart einmalig einschalten; danach gilt der Schalter im Panel.
+        // Nur aus "Programme": von der DMG aus gestartet zeigte das Anmeldeobjekt ins Leere.
+        if Bundle.main.bundlePath.hasPrefix("/Applications/"), !UserDefaults.standard.bool(forKey: "autostartSet") {
             setAutostart(true)
             UserDefaults.standard.set(true, forKey: "autostartSet")
+        }
+        if !UserDefaults.standard.bool(forKey: "welcomed") {
+            UserDefaults.standard.set(true, forKey: "welcomed")
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { self.showPanel() }
         }
     }
@@ -88,16 +93,26 @@ final class Controller: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSWi
         autostart = SMAppService.mainApp.status == .enabled
     }
 
+    func setLanguage(_ new: Language) {
+        language = new
+        UserDefaults.standard.set(new.rawValue, forKey: "language")
+        appLanguage = new
+        installEditMenu()
+        historyWindow?.close()
+        overlay.hide()   // erscheint beim nächsten Tick in der neuen Sprache
+        updateTitle()
+    }
+
     func applicationWillTerminate(_ note: Notification) { stop() }
 
     // Ohne Hauptmenü funktionieren ⌘C/⌘V/⌘A im Textfeld nicht
     private func installEditMenu() {
-        let main = NSMenu(), item = NSMenuItem(), edit = NSMenu(title: "Bearbeiten")
-        edit.addItem(withTitle: "Ausschneiden", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
-        edit.addItem(withTitle: "Kopieren", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
-        edit.addItem(withTitle: "Einsetzen", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
-        edit.addItem(withTitle: "Alles auswählen", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
-        edit.addItem(withTitle: "Schließen", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        let main = NSMenu(), item = NSMenuItem(), edit = NSMenu(title: loc("Edit", "Bearbeiten", "Düzen"))
+        edit.addItem(withTitle: loc("Cut", "Ausschneiden", "Kes"), action: #selector(NSText.cut(_:)), keyEquivalent: "x")
+        edit.addItem(withTitle: loc("Copy", "Kopieren", "Kopyala"), action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+        edit.addItem(withTitle: loc("Paste", "Einsetzen", "Yapıştır"), action: #selector(NSText.paste(_:)), keyEquivalent: "v")
+        edit.addItem(withTitle: loc("Select All", "Alles auswählen", "Tümünü Seç"), action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        edit.addItem(withTitle: loc("Close", "Schließen", "Kapat"), action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
         item.submenu = edit
         main.addItem(item)
         NSApp.mainMenu = main
@@ -114,7 +129,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSWi
         lastSave = now
         foreignSince = nil
         lastAllowed = apps.first?.id
-        activity = ProcessInfo.processInfo.beginActivity(options: .userInitiatedAllowingIdleSystemSleep, reason: "Task läuft")
+        activity = ProcessInfo.processInfo.beginActivity(options: .userInitiatedAllowingIdleSystemSleep, reason: "Task running")
         let t = Timer(timeInterval: 0.5, repeats: true) { [weak self] _ in self?.tick() }
         RunLoop.main.add(t, forMode: .common)
         timer = t
@@ -181,7 +196,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSWi
         accrue()
         guard let s = session else { return }
         if s.remaining <= 0 {
-            let task = s.task, summary = "Fokus \(readable(s.focused)) · Abgelenkt \(readable(s.distracted))"
+            let task = s.task, summary = loc("Focus", "Fokus", "Odak") + " \(readable(s.focused)) · " + loc("Distracted", "Abgelenkt", "Dağınık") + " \(readable(s.distracted))"
             stop()
             NSSound(named: "Glass")?.play()
             overlay.showDone(task: task, summary: summary, onNew: { [weak self] in self?.overlay.hide(); self?.showPanel() })
@@ -287,7 +302,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSWi
         if let session { history.save(session) }
         historyWindow?.close()
         let w = NSWindow(contentViewController: NSHostingController(rootView: HistoryView(controller: self)))
-        w.title = "Historie"
+        w.title = loc("History", "Historie", "Geçmiş")
         w.styleMask = [.titled, .closable, .fullSizeContentView]
         w.titlebarAppearsTransparent = true
         w.isOpaque = false
@@ -329,7 +344,7 @@ func chooseApp() -> AppRef? {
     let panel = NSOpenPanel()
     panel.directoryURL = URL(fileURLWithPath: "/Applications")
     panel.allowedContentTypes = [.application]
-    panel.prompt = "Freigeben"
+    panel.prompt = loc("Allow", "Freigeben", "İzin Ver")
     NSApp.activate(ignoringOtherApps: true)
     guard panel.runModal() == .OK, let url = panel.url, let id = Bundle(url: url)?.bundleIdentifier else { return nil }
     return AppRef(id: id, name: FileManager.default.displayName(atPath: url.path).replacingOccurrences(of: ".app", with: ""))

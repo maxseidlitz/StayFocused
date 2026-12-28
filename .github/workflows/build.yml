@@ -1,0 +1,85 @@
+name: Build
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Test
+        run: swiftc Core.swift Tests/main.swift -o "$RUNNER_TEMP/test" && "$RUNNER_TEMP/test"
+      - name: Build DMG
+        run: ./build.sh dmg
+      - name: Check DMG
+        run: |
+          hdiutil attach build/StayFocused.dmg -nobrowse -readonly -mountpoint "$RUNNER_TEMP/mnt"
+          codesign --verify --deep --strict --verbose=2 "$RUNNER_TEMP/mnt/StayFocused.app"
+          lipo "$RUNNER_TEMP/mnt/StayFocused.app/Contents/MacOS/StayFocused" -verify_arch arm64 x86_64
+          cp -R "$RUNNER_TEMP/mnt/StayFocused.app" /Applications/
+          hdiutil detach "$RUNNER_TEMP/mnt"
+      - name: Launch in every language
+        run: |
+          mkdir shots
+          for lang in en de tr; do
+            defaults delete local.stayfocused 2>/dev/null || true
+            defaults write local.stayfocused language "$lang"
+            /Applications/StayFocused.app/Contents/MacOS/StayFocused &
+            pid=$!
+            sleep 6
+            kill -0 $pid   # läuft noch, also nicht abgestürzt
+            screencapture -x "shots/$lang.png" || true
+            kill $pid
+            wait $pid || true
+          done
+      - name: Checksum
+        run: cd build && shasum -a 256 StayFocused.dmg > StayFocused.dmg.sha256
+      - uses: actions/upload-artifact@v6
+        with:
+          name: StayFocused-dmg
+          path: build/StayFocused.dmg*
+      - uses: actions/upload-artifact@v6
+        with:
+          name: screenshots
+          path: shots
+
+  # Nach dem Merge auf main: neue Version in build.sh = neues Release
+  release:
+    if: github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
+        with:
+          name: StayFocused-dmg
+          path: build
+      - uses: actions/attest-build-provenance@v3
+        with:
+          subject-path: build/StayFocused.dmg
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$(sed -n 's/^VERSION="\(.*\)"/\1/p' build.sh)"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "$tag exists, nothing to publish"
+            exit 0
+          fi
+          gh release create "$tag" build/StayFocused.dmg build/StayFocused.dmg.sha256 \
+            --target "$GITHUB_SHA" --title "StayFocused ${tag#v}" \
+            --notes "Download **StayFocused.dmg** and follow the [installation guide](https://github.com/$GITHUB_REPOSITORY#install). Requires macOS 26 or newer."

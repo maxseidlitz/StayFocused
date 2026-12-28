@@ -49,18 +49,24 @@ struct PanelView: View {
             if let s = controller.session { RunningView(controller: controller, session: s) }
             else { SetupView(controller: controller) }
             Divider()
+            Picker(loc("Language", "Sprache", "Dil"), selection: Binding(
+                get: { controller.appLanguage }, set: { controller.setLanguage($0) })) {
+                ForEach(Language.allCases, id: \.self) { Text($0.name).tag($0) }
+            }
+            .pickerStyle(.segmented).labelsHidden().controlSize(.small)
             HStack {
-                Toggle("Beim Mac-Start öffnen", isOn: Binding(
+                Toggle(loc("Launch at login", "Beim Mac-Start öffnen", "Açılışta başlat"), isOn: Binding(
                     get: { controller.autostart }, set: { controller.setAutostart($0) }))
                     .toggleStyle(.switch).controlSize(.mini).font(.caption)
                 Spacer()
-                Button { controller.showHistory() } label: { Image(systemName: "chart.bar.fill") }.help("Historie")
-                Button { NSApp.terminate(nil) } label: { Image(systemName: "power") }.help("Beenden")
+                Button { controller.showHistory() } label: { Image(systemName: "chart.bar.fill") }.help(loc("History", "Historie", "Geçmiş"))
+                Button { NSApp.terminate(nil) } label: { Image(systemName: "power") }.help(loc("Quit", "Beenden", "Çıkış"))
             }
             .buttonStyle(.glass)
         }
         .padding(16)
         .frame(width: 320)
+        .id(controller.appLanguage)   // alle Texte neu aufbauen
     }
 }
 
@@ -77,7 +83,7 @@ private struct RunningView: View {
                 .rotationEffect(.degrees(-90))
             VStack(spacing: 2) {
                 Text(clock(session.remaining)).font(.system(size: 36, weight: .semibold, design: .rounded)).monospacedDigit()
-                Text("\(session.distractions)× abgelenkt").font(.caption).foregroundStyle(.secondary)
+                Text("\(session.distractions)× " + loc("distracted", "abgelenkt", "dağıldın")).font(.caption).foregroundStyle(.secondary)
             }
         }
         .frame(width: 160, height: 160)
@@ -85,7 +91,7 @@ private struct RunningView: View {
         Text(session.task).font(.title3.weight(.semibold)).multilineTextAlignment(.center).lineLimit(2)
 
         VStack(alignment: .leading, spacing: 6) {
-            Text(adding ? "App freigeben" : "Freigegeben").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+            Text(adding ? loc("Allow an app", "App freigeben", "Uygulamaya izin ver") : loc("Allowed", "Freigegeben", "İzin verilenler")).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
             if adding {
                 let others = runningApps().filter { !session.isAllowed($0.id) }
                 AppList(count: others.count, content: AnyView(ForEach(others) { app in
@@ -98,10 +104,10 @@ private struct RunningView: View {
             }
         }
         HStack {
-            Button(adding ? "Zurück" : "App freigeben") { adding.toggle() }
-            if adding { Button("Andere App…") { controller.pickOther() } }
+            Button(adding ? loc("Back", "Zurück", "Geri") : loc("Allow app", "App freigeben", "İzin ver")) { adding.toggle() }
+            if adding { Button(loc("Other app…", "Andere App…", "Başka uygulama…")) { controller.pickOther() } }
             Spacer()
-            Button("Task beenden") { controller.stop() }.buttonStyle(.glassProminent).tint(.red)
+            Button(loc("End task", "Task beenden", "Görevi bitir")) { controller.stop() }.buttonStyle(.glassProminent).tint(.red)
         }
         .buttonStyle(.glass)
     }
@@ -121,7 +127,7 @@ private struct SetupView: View {
     private var valid: Bool { !name.isEmpty && minutes > 0 && !chosen.isEmpty }
 
     var body: some View {
-        TextField("Woran arbeitest du?", text: $task)
+        TextField(loc("What are you working on?", "Woran arbeitest du?", "Ne üzerinde çalışıyorsun?"), text: $task)
             .textFieldStyle(.plain).font(.title3).focused($focus)
             .padding(.horizontal, 14).padding(.vertical, 10)
             .glassEffect(.regular, in: Capsule())
@@ -135,22 +141,22 @@ private struct SetupView: View {
             Spacer()
             TextField("", value: $minutes, format: .number)
                 .textFieldStyle(.plain).multilineTextAlignment(.trailing).frame(width: 34)
-            Text("min").foregroundStyle(.secondary)
+            Text(loc("min", "min", "dk")).foregroundStyle(.secondary)
         }
 
         VStack(alignment: .leading, spacing: 6) {
-            Text("Erlaubte Apps · gerade geöffnet").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+            Text(loc("Allowed apps · currently open", "Erlaubte Apps · gerade geöffnet", "İzinli uygulamalar · açık olanlar")).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
             AppList(count: apps.count + closed.count + (closed.isEmpty ? 0 : 1), content: AnyView(Group {
                 ForEach(apps) { row($0) }
                 if !closed.isEmpty {
-                    Text("Nicht geöffnet").font(.caption).foregroundStyle(.secondary)
+                    Text(loc("Not open", "Nicht geöffnet", "Açık değil")).font(.caption).foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 8).padding(.top, 10)
                     ForEach(closed) { row($0) }
                 }
             }))
         }
 
-        Button(action: start) { Text("Los geht’s").frame(maxWidth: .infinity) }
+        Button(action: start) { Text(loc("Let’s go", "Los geht’s", "Başla")).frame(maxWidth: .infinity) }
             .buttonStyle(.glassProminent).controlSize(.large).disabled(!valid)
             .onAppear {
                 let last = UserDefaults.standard.data(forKey: "apps")
@@ -160,7 +166,7 @@ private struct SetupView: View {
                 selected = Set(last.map(\.id))
                 focus = true
             }
-        Button("Andere App wählen…") {
+        Button(loc("Choose another app…", "Andere App wählen…", "Başka uygulama seç…")) {
             guard let app = chooseApp() else { return }
             // Das Panel schließt sich beim Dateidialog, daher die Auswahl merken
             var list = chosen.filter { $0.id != app.id }
@@ -199,34 +205,34 @@ struct HistoryView: View {
         let list = sessions
         VStack(alignment: .leading, spacing: 12) {
             Picker("", selection: $days) {
-                Text("Heute").tag(1)
-                Text("7 Tage").tag(7)
-                Text("30 Tage").tag(30)
-                Text("Alles").tag(0)
+                Text(loc("Today", "Heute", "Bugün")).tag(1)
+                Text(loc("7 days", "7 Tage", "7 gün")).tag(7)
+                Text(loc("30 days", "30 Tage", "30 gün")).tag(30)
+                Text(loc("All", "Alles", "Tümü")).tag(0)
             }
             .pickerStyle(.segmented).labelsHidden()
             GlassEffectContainer {
                 HStack(spacing: 8) {
-                    tile("Tasks", "\(list.count)", .primary)
-                    tile("Fokus", readable(list.reduce(0) { $0 + $1.focused }), .green)
-                    tile("Abgelenkt", readable(list.reduce(0) { $0 + $1.distracted }), .red)
+                    tile(loc("Tasks", "Tasks", "Görevler"), "\(list.count)", .primary)
+                    tile(loc("Focus", "Fokus", "Odak"), readable(list.reduce(0) { $0 + $1.focused }), .green)
+                    tile(loc("Distracted", "Abgelenkt", "Dağınık"), readable(list.reduce(0) { $0 + $1.distracted }), .red)
                 }
             }
             List {
-                if list.isEmpty { Text("Noch nichts in diesem Zeitraum.").foregroundStyle(.secondary) }
+                if list.isEmpty { Text(loc("Nothing in this period yet.", "Noch nichts in diesem Zeitraum.", "Bu dönemde henüz kayıt yok.")).foregroundStyle(.secondary) }
                 else {
-                    DisclosureGroup("Apps im Zeitraum") { rows(totals(list)) }
+                    DisclosureGroup(loc("Apps in this period", "Apps im Zeitraum", "Bu dönemdeki uygulamalar")) { rows(totals(list)) }
                     ForEach(list) { s in
                         DisclosureGroup {
                             rows(s.usage)
                         } label: {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(s.task).fontWeight(.semibold)
-                                Text("\(s.start.formatted(date: .abbreviated, time: .shortened)) · \(readable(s.elapsed)) von \(readable(s.planned)) · Fokus \(readable(s.focused)) · \(s.distractions)× abgelenkt")
+                                Text(summary(s))
                                     .font(.caption).foregroundStyle(.secondary)
                             }
                         }
-                        .contextMenu { Button("Löschen", role: .destructive) { controller.history.delete(s.id) } }
+                        .contextMenu { Button(loc("Delete", "Löschen", "Sil"), role: .destructive) { controller.history.delete(s.id) } }
                     }
                 }
             }
@@ -235,6 +241,15 @@ struct HistoryView: View {
         .padding(16)
         .frame(width: 520, height: 500)
         .background(.ultraThinMaterial)
+    }
+
+    private func summary(_ s: Session) -> String {
+        let date = s.start.formatted(.dateTime.day().month().year().hour().minute().locale(language.locale))
+        let of = loc("\(readable(s.elapsed)) of \(readable(s.planned))",
+                     "\(readable(s.elapsed)) von \(readable(s.planned))",
+                     "\(readable(s.elapsed)) / \(readable(s.planned))")
+        return "\(date) · \(of) · " + loc("Focus", "Fokus", "Odak") + " \(readable(s.focused)) · \(s.distractions)× "
+            + loc("distracted", "abgelenkt", "dağıldın")
     }
 
     private func tile(_ title: String, _ value: String, _ tint: Color) -> some View {
@@ -264,7 +279,7 @@ struct HistoryView: View {
                 Text(u.name)
                 Spacer()
                 if u.focused > 0 { Text(readable(u.focused)).foregroundStyle(.green) }
-                if u.distracted > 0 { Text("\(readable(u.distracted)) abgelenkt").foregroundStyle(.red) }
+                if u.distracted > 0 { Text("\(readable(u.distracted)) " + loc("distracted", "abgelenkt", "dağınık")).foregroundStyle(.red) }
             }
         }
     }
