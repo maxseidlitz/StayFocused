@@ -12,15 +12,15 @@ final class Overlay {
     var isVisible: Bool { !windows.isEmpty }
 
     func showWarning(task: String, onBack: @escaping () -> Void) {
-        show(Card(headline: "Geh zurück!", task: task,
-                  note: "Diese App gehört nicht zu diesem Task.", tint: .red,
-                  primary: "Zurück zur Aufgabe", action: onBack, secondary: nil, secondaryAction: {}))
+        show(Card(headline: loc("Go back!", "Geh zurück!", "Geri dön!"), task: task,
+                  note: loc("This app isn’t part of this task.", "Diese App gehört nicht zu diesem Task.", "Bu uygulama bu göreve ait değil."), tint: .red,
+                  primary: loc("Back to my task", "Zurück zur Aufgabe", "Göreve dön"), action: onBack, secondary: nil, secondaryAction: {}))
     }
 
     func showDone(task: String, summary: String, onNew: @escaping () -> Void) {
-        show(Card(headline: "Zeit um!", task: task, note: summary, tint: .green,
-                  primary: "Fertig", action: { [weak self] in self?.hide() },
-                  secondary: "Neuer Task", secondaryAction: onNew))
+        show(Card(headline: loc("Time’s up!", "Zeit um!", "Süre doldu!"), task: task, note: summary, tint: .green,
+                  primary: loc("Done", "Fertig", "Tamam"), action: { [weak self] in self?.hide() },
+                  secondary: loc("New task", "Neuer Task", "Yeni görev"), secondaryAction: onNew))
     }
 
     func hide() {
@@ -76,7 +76,7 @@ private struct Backdrop: View {
         .ignoresSafeArea()
     }
     private var banner: some View {
-        Text(task.uppercased())
+        Text(task.uppercased(with: language.locale))
             .font(.system(size: 40, weight: .heavy))
             .lineLimit(1)
             .foregroundStyle(.white.opacity(0.85))
@@ -107,7 +107,7 @@ private struct Card: View {
     var body: some View {
         VStack(spacing: 16) {
             Text(headline).font(.system(size: 64, weight: .black)).foregroundStyle(tint)
-            Text("Kümmere dich um: \(task)")
+            Text(loc("Focus on: ", "Kümmere dich um: ", "Odaklan: ") + task)
                 .font(.system(size: 28, weight: .semibold))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
