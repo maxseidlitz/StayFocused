@@ -43,6 +43,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSWi
     private var activity: NSObjectProtocol?
     private let overlay = Overlay()
     private var historyWindow: NSWindow?
+    private var settingsWindow: NSWindow?
 
     private var now: Double { ProcessInfo.processInfo.systemUptime }
 
@@ -95,12 +96,13 @@ final class Controller: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSWi
         autostart = SMAppService.mainApp.status == .enabled
     }
 
-    func setLanguage(_ new: Language) {
-        language = new
-        UserDefaults.standard.set(new.rawValue, forKey: "language")
-        appLanguage = new
+    func setLanguage(_ choice: Language?) {
+        UserDefaults.standard.set(choice?.rawValue, forKey: "language")   // nil löscht die Wahl
+        language = choice ?? systemLanguage()
+        appLanguage = language
         installEditMenu()
         historyWindow?.close()
+        settingsWindow?.title = loc("Settings", "Einstellungen", "Ayarlar")
         overlay.hide()   // erscheint beim nächsten Tick in der neuen Sprache
         updateTitle()
     }
@@ -296,15 +298,25 @@ final class Controller: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSWi
         toggle(app)
     }
 
-    // MARK: Historie
+    // MARK: Fenster
 
     func showHistory() {
         popover.performClose(nil)
         accrue()
         if let session { history.save(session) }
         historyWindow?.close()
-        let w = NSWindow(contentViewController: NSHostingController(rootView: HistoryView(controller: self)))
-        w.title = loc("History", "Historie", "Geçmiş")
+        historyWindow = openWindow(loc("History", "Historie", "Geçmiş"), HistoryView(controller: self))
+    }
+
+    func showSettings() {
+        popover.performClose(nil)
+        settingsWindow?.close()
+        settingsWindow = openWindow(loc("Settings", "Einstellungen", "Ayarlar"), SettingsView(controller: self))
+    }
+
+    private func openWindow(_ title: String, _ view: some View) -> NSWindow {
+        let w = NSWindow(contentViewController: NSHostingController(rootView: view))
+        w.title = title
         w.styleMask = [.titled, .closable, .fullSizeContentView]
         w.titlebarAppearsTransparent = true
         w.isOpaque = false
@@ -315,7 +327,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSWi
         w.center()
         NSApp.activate(ignoringOtherApps: true)
         w.makeKeyAndOrderFront(nil)
-        historyWindow = w
+        return w
     }
 
     // Fokus an die vorherige App zurückgeben

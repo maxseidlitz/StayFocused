@@ -1,14 +1,21 @@
 // Datenmodell und Speicherung (ohne UI, separat testbar)
 import Foundation
 
-// Sprache: Englisch ist Standard, Deutsch und Türkisch im Panel wählbar
+// Sprache: wie das System (sonst Englisch), in den Einstellungen änderbar
 enum Language: String, CaseIterable {
     case en, de, tr
     var name: String { self == .en ? "English" : self == .de ? "Deutsch" : "Türkçe" }
     var locale: Locale { Locale(identifier: rawValue) }
 }
 
-var language = Language(rawValue: UserDefaults.standard.string(forKey: "language") ?? "") ?? .en
+/// Erste unterstützte Sprache aus den Systemeinstellungen, z. B. "de-DE" → .de
+func systemLanguage(_ preferred: [String] = Locale.preferredLanguages) -> Language {
+    preferred.lazy.compactMap { Language(rawValue: String($0.prefix(2))) }.first ?? .en
+}
+
+/// nil = wie das System
+var chosenLanguage: Language? { Language(rawValue: UserDefaults.standard.string(forKey: "language") ?? "") }
+var language = chosenLanguage ?? systemLanguage()
 
 func loc(_ en: String, _ de: String, _ tr: String) -> String {
     switch language {
