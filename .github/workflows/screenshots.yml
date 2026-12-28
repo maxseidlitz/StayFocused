@@ -1,11 +1,9 @@
 name: Screenshots
 
-# Manuell starten; legt die README-Bilder neu an und committet sie auf den Branch
+# Manuell starten (Actions > Screenshots > Run workflow, auf einem Arbeitsbranch):
+# legt die README-Bilder neu an und committet sie auf den gewählten Branch
 on:
   workflow_dispatch:
-  push:
-    branches: [claude/hopeful-faraday-6z3k7c]
-    paths: [Tests/Screenshots.swift, Tests/VirtualDisplay.h, .github/workflows/screenshots.yml]
 
 permissions:
   contents: write

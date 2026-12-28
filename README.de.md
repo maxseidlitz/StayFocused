@@ -1,8 +1,10 @@
 <p align="center">
-  <img src="docs/banner.png" alt="StayFocused" width="100%">
+  <img src="docs/banner.de.png" alt="StayFocused" width="100%">
 </p>
 
 <p align="center"><a href="README.md">English</a> · <b>Deutsch</b> · <a href="README.tr.md">Türkçe</a></p>
+
+<p align="center"><a href="https://maxseidlitz.github.io/StayFocused/?lang=de"><b>🌐 Website</b></a></p>
 
 <p align="center">
   <a href="https://github.com/maxseidlitz/StayFocused/releases/latest/download/StayFocused.dmg"><img alt="Für Mac herunterladen" src="https://img.shields.io/badge/%E2%AC%87%EF%B8%8F_Download_f%C3%BCr_Mac-StayFocused.dmg-2EA44F?style=for-the-badge" height="48"></a>
@@ -48,10 +50,10 @@ Die Sprache ist zuerst Englisch. Umstellen kannst du sie unten im Panel.
 
 | Task anlegen | Läuft |
 | :---: | :---: |
-| <img src="docs/auswahl.png" width="340" alt="Task anlegen"> | <img src="docs/laufend.png" width="340" alt="Läuft"> |
+| <img src="docs/screenshots/de/auswahl.png" width="340" alt="Task anlegen"> | <img src="docs/screenshots/de/laufend.png" width="340" alt="Läuft"> |
 
-<img src="docs/warnung.png" alt="Vollbild-Hinweis" width="100%">
-<p align="center"><img src="docs/historie.png" width="520" alt="Historie"></p>
+<img src="docs/screenshots/de/warnung.png" alt="Vollbild-Hinweis" width="100%">
+<p align="center"><img src="docs/screenshots/de/historie.png" width="520" alt="Historie"></p>
 
 <sub>Screenshots mit Beispieldaten.</sub>
 
