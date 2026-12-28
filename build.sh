@@ -3,7 +3,7 @@
 # ./build.sh dmg   baut build/StayFocused.dmg zum Weitergeben
 set -euo pipefail
 cd "$(dirname "$0")"
-VERSION="2.2"
+VERSION="2.3"
 
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
@@ -41,11 +41,12 @@ PLIST
 codesign --force --options runtime --sign - "$APP"
 
 if [ "${1:-}" = "dmg" ]; then
-    mkdir -p build "$WORK/dmg"
-    cp -R "$APP" "$WORK/dmg/"
-    cp "docs/How to open.txt" "$WORK/dmg/"
-    ln -s /Applications "$WORK/dmg/Applications"
-    hdiutil create -volname StayFocused -srcfolder "$WORK/dmg" -ov -format UDZO build/StayFocused.dmg
+    mkdir -p build
+    # dmgbuild schreibt Hintergrund und Symbolpositionen ins DMG (ohne Finder-Fernsteuerung)
+    python3 -m venv "$WORK/venv"
+    "$WORK/venv/bin/pip" install --quiet dmgbuild==2.0.0 ds_store==1.3.4 mac_alias==2.2.4
+    rm -f build/StayFocused.dmg
+    "$WORK/venv/bin/dmgbuild" -s dmg/settings.py -D app="$APP" StayFocused build/StayFocused.dmg
     echo "build/StayFocused.dmg ($VERSION)"
 else
     rm -rf /Applications/StayFocused.app
