@@ -16,8 +16,19 @@ enum Screenshots {
         let app = NSApplication.shared
         app.setActivationPolicy(.accessory)   // taucht so nicht in der App-Liste auf
         app.appearance = NSAppearance(named: .darkAqua)
-        DispatchQueue.main.async { run() }
+        useRetina()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { run() }
         app.run()
+    }
+
+    // Scharfe Bilder: auf einen 2x-Modus schalten, falls der Bildschirm einen anbietet
+    static func useRetina() {
+        let id = CGMainDisplayID()
+        let options = [kCGDisplayShowDuplicateLowResolutionModes: true] as CFDictionary
+        let modes = CGDisplayCopyAllDisplayModes(id, options) as? [CGDisplayMode] ?? []
+        let retina = modes.filter { $0.pixelWidth == $0.width * 2 && $0.width >= 1024 && $0.height >= 700 }
+        print("Modes:", modes.map { "\($0.width)x\($0.height)@\($0.pixelWidth / max($0.width, 1))x" })
+        if let mode = retina.min(by: { $0.width < $1.width }) { print("set:", CGDisplaySetDisplayMode(id, mode, nil).rawValue) }
     }
 
     static func run() {
@@ -25,6 +36,7 @@ enum Screenshots {
         try! FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
         controller = Controller()
         controller.setLanguage(lang)
+        controller.autostart = true
 
         let preview = AppRef(id: "com.apple.Preview", name: appName("Preview"))
         let editor = AppRef(id: "com.apple.TextEdit", name: appName("TextEdit"))
@@ -96,7 +108,7 @@ enum Screenshots {
     // Neutraler Hintergrund statt des Desktops
     static func showBackdrop() {
         backdrop = NSWindow(contentRect: NSScreen.main!.frame, styleMask: .borderless, backing: .buffered, defer: false)
-        backdrop.level = .floating
+        backdrop.level = NSWindow.Level(NSWindow.Level.statusBar.rawValue - 1)   // verdeckt das Dock
         backdrop.contentView = NSHostingView(rootView: LinearGradient(
             colors: [Color(red: 0.08, green: 0.06, blue: 0.22), Color(red: 0.14, green: 0.09, blue: 0.36),
                      Color(red: 0.19, green: 0.42, blue: 0.70)],
