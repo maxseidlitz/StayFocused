@@ -119,4 +119,4 @@ enum Input {
     private static func post(_ event: CGEvent?) { event?.post(tap: .cghidEventTap) }
 }
 
-func pause(_ seconds: Double) { Thread.pause(forTimeInterval: seconds) }
+func pause(_ seconds: Double) { Thread.sleep(forTimeInterval: seconds) }
