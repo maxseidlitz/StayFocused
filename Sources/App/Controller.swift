@@ -22,6 +22,8 @@ final class Controller: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSWi
     var settingsWindow: NSWindow?
     var capturePanel: NSPanel?
     var hotKey: HotKey?   // nur während eines Tasks belegt
+    var hops = HopDetector()
+    var nudgePanel: NSPanel?
 
     var now: Double { ProcessInfo.processInfo.systemUptime }
 

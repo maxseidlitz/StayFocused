@@ -3,7 +3,7 @@
 import AppKit
 import SwiftUI
 
-private final class FirstClickHostingView<V: View>: NSHostingView<V> {
+final class FirstClickHostingView<V: View>: NSHostingView<V> {
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 }
 

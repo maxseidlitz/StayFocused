@@ -6,6 +6,7 @@ extension Controller {
         stop()
         overlay.hide()
         popover.performClose(nil)
+        closeNudge()
         session = Session(task: task, planned: Double(minutes * 60), allowed: apps)
         engine.begin(allowed: apps, now: now)
         activity = ProcessInfo.processInfo.beginActivity(options: .userInitiatedAllowingIdleSystemSleep,
@@ -27,6 +28,7 @@ extension Controller {
         activity = nil
         hotKey = nil
         closeCapture()
+        hops.reset()
         overlay.hide()
         updateTitle()
     }
@@ -39,6 +41,8 @@ extension Controller {
     func away(_ reason: AwayReason, _ isAway: Bool) {
         accrue()
         engine.setAway(reason, isAway)
+        hops.reset()
+        if isAway { closeNudge() }
         // Die "Zeit um"-Karte (session == nil) bleibt stehen
         if isAway, session != nil { overlay.hide() }
     }
@@ -48,6 +52,7 @@ extension Controller {
         engine.activate(trackedApp(id: app?.bundleIdentifier, name: app?.localizedName,
                                    ownID: Bundle.main.bundleIdentifier),
                         frontmostID: app?.bundleIdentifier)
+        watchHopping(engine.current)
         evaluate()
         updateTitle()
     }
