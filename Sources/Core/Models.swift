@@ -28,6 +28,7 @@ struct Session: Codable, Identifiable {
     var peeks: Int?
     var nextStep: String?
     var parked: [String]?
+    var returns: Int? = 0   // nil: Sitzung aus einer älteren Version
 
     var remaining: TimeInterval { max(0, planned - elapsed) }
     var isFinished: Bool { remaining <= 0 }
@@ -38,6 +39,11 @@ struct Session: Codable, Identifiable {
     /// Gibt eine App frei bzw. entzieht die Freigabe.
     mutating func toggleAllowed(_ app: AppRef) {
         if isAllowed(app.id) { allowed.removeAll { $0.id == app.id } } else { allowed.append(app) }
+    }
+
+    /// Nach einer Warnung zurück in der Aufgabe
+    mutating func recordReturn() {
+        returns = (returns ?? 0) + 1
     }
 
     /// "+10 min": dieselbe Sitzung geht weiter

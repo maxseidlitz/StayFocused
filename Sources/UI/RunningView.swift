@@ -24,7 +24,7 @@ struct RunningView: View {
             VStack(spacing: 2) {
                 Text(clock(session.remaining))
                     .font(.system(size: 36, weight: .semibold, design: .rounded)).monospacedDigit()
-                Text("\(session.distractions)× " + loc("distracted", "abgelenkt", "dağıldın"))
+                Text(returnsText(session.returns ?? 0))
                     .font(.caption).foregroundStyle(.secondary)
             }
         }

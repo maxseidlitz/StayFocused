@@ -56,5 +56,6 @@ final class PeekTests: XCTestCase {
             + #""elapsed":1,"distractions":0,"allowed":[],"usage":[]}]"#
         let list = try JSONDecoder().decode([Session].self, from: Data(json.utf8))
         XCTAssertNil(list.first?.peeks)
+        XCTAssertNil(list.first?.returns)
     }
 }

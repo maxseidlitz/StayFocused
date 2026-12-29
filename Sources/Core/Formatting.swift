@@ -38,14 +38,28 @@ func parkedList(_ thoughts: [String], limit: Int = 5) -> String {
     return "\n\n" + lines.joined(separator: "\n")
 }
 
+/// "2× zurückgefunden"; leer, solange es keine Rückkehr gab
+func returnsText(_ count: Int) -> String {
+    guard count > 0 else { return "" }
+    return "\(count)× " + loc("back on track", "zurückgefunden", "göreve döndün")
+}
+
+/// Rückkehren zählen; ältere Einträge kennen nur die Ablenkungen
+private func recoverySummary(_ s: Session) -> String {
+    guard let returns = s.returns else {
+        return " · \(s.distractions)× " + loc("distracted", "abgelenkt", "dağıldın")
+    }
+    return returns > 0 ? " · " + returnsText(returns) : ""
+}
+
 /// Zeile unter dem Task-Namen in der Historie
 func historySummary(_ s: Session) -> String {
     let date = s.start.formatted(.dateTime.day().month().year().hour().minute().locale(language.locale))
     let of = loc("\(readable(s.elapsed)) of \(readable(s.planned))",
                  "\(readable(s.elapsed)) von \(readable(s.planned))",
                  "\(readable(s.elapsed)) / \(readable(s.planned))")
-    return "\(date) · \(of) · " + loc("Focus", "Fokus", "Odak") + " \(readable(s.focused)) · \(s.distractions)× "
-        + loc("distracted", "abgelenkt", "dağıldın") + peekSummary(s)
+    return "\(date) · \(of) · " + loc("Focus", "Fokus", "Odak") + " \(readable(s.focused))"
+        + recoverySummary(s) + peekSummary(s)
 }
 
 private func peekSummary(_ s: Session) -> String {

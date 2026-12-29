@@ -32,7 +32,12 @@ final class FormattingTests: LanguageTestCase {
         s.distractions = 2
         XCTAssertEqual(doneSummary(s), "Focus 30 s · Distracted 10 s")
         let line = historySummary(s)
-        XCTAssertTrue(line.hasSuffix(" · 40 s of 2 min 0 s · Focus 30 s · 2× distracted"), line)
+        XCTAssertTrue(line.hasSuffix(" · 40 s of 2 min 0 s · Focus 30 s"), line)
+        s.recordReturn()
+        s.recordReturn()
+        XCTAssertTrue(historySummary(s).hasSuffix(" · Focus 30 s · 2× back on track"))
+        s.returns = nil   // ältere Einträge behalten die alte Zeile
+        XCTAssertTrue(historySummary(s).hasSuffix(" · Focus 30 s · 2× distracted"))
         language = .de
         XCTAssertTrue(historySummary(s).contains("40 s von 2 min 0 s"))
     }

@@ -74,6 +74,7 @@ enum Screenshots {
             s.add(Double(minutes * 60) - away, app: editor)
             s.add(away, app: AppRef(id: "com.apple.Safari", name: "Safari"))
             s.distractions = count
+            s.returns = count
             controller.history.save(s)
         }
 
@@ -88,7 +89,7 @@ enum Screenshots {
             { capture("auswahl", popover.contentViewController!.view.window!)
               popover.close()
               var s = Session(task: task, planned: 2700, allowed: [editor, preview])
-              s.elapsed = 1038; s.distractions = 2
+              s.elapsed = 1038; s.distractions = 2; s.returns = 2
               controller.session = s
               showPanel() },
             { capture("laufend", popover.contentViewController!.view.window!)

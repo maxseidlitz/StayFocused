@@ -93,8 +93,13 @@ extension Controller {
         case .hide: overlay.hide()
         case .warn: warn()
         }
+        if let back = engine.takeHomecoming() { welcome(back) }
+    }
+
+    private func welcome(_ back: Homecoming) {
+        session?.recordReturn()
         // Zurück während "Kurz raus": der gemerkte Schritt wartet
-        if engine.takeHomecoming()?.duringPeek == true, session?.nextStep != nil { showReturnCard() }
+        if back.duringPeek, session?.nextStep != nil { showReturnCard() }
     }
 
     private func startTimer() {
