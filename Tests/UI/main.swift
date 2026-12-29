@@ -117,6 +117,7 @@ check("back again", ui.click("Back to my task"))
 // 6. Panel über die Menüleiste und Task beenden
 check("open panel from menu bar", ui.click("Write essay", role: nil))
 check("panel shows parked count", ui.wait("(2)") != nil)
+check("panel shows returns", ui.wait("2× back on track") != nil)
 shot("07-panel-running")
 check("end task", ui.click("End task"))
 check("summary lists thoughts", ui.wait("buy milk") != nil && ui.find("Task ended") != nil)
@@ -127,6 +128,7 @@ check("history has parked thought", saved.contains("buy milk"))
 check("history has next step", saved.contains("finish intro"))
 check("history has one break", saved.contains("\"peeks\":1"))
 check("history counts two detours", saved.contains("\"distractions\":2"))
+check("history counts two returns", saved.contains("\"returns\":2"))
 
 // 7. Spring-Radar ohne Task
 Input.key(53)
@@ -150,10 +152,73 @@ Input.type("half typed idea")
 check("time runs out", ui.wait("Time’s up", seconds: 75) != nil)
 check("unsent thought on summary", ui.find("half typed idea") != nil)
 shot("08b-time-up")
-check("close time-up card", ui.click("Done"))
-check("unsent thought saved", (try? String(contentsOf: history, encoding: .utf8))?.contains("half typed idea") == true)
 
-// 9. Historie und Einstellungen
+// 9. "+10 min": dieselbe Sitzung läuft weiter
+check("+10 min", ui.click("+10 min"))
+check("timer restarts", ui.wait("· 09:") != nil)
+pause(1)
+check("extension returns to TextEdit", frontmost() == "TextEdit")
+
+// 10. App freigeben und wieder entziehen
+check("open panel in extension", ui.click("Write essay", role: nil))
+check("allow app button", ui.click("Allow app"))
+check("allow Calculator", ui.click("Calculator"))
+Input.key(53)
+activate("Calculator", wait: 3)
+check("allowed app does not warn", ui.find("Go back!") == nil)
+check("open panel over Calculator", ui.click("Write essay", role: nil))
+check("revoke Calculator", ui.click("Calculator"))
+Input.key(53)
+check("revoked app warns", ui.wait("Go back!") != nil)
+
+// 11. "Doch dranbleiben" merkt sich den Schritt
+check("quick look again", ui.click("Quick look"))
+check("type step", ui.click("Next step when", role: "AXTextField"))
+Input.type("send mail")
+check("stay on task", ui.click("Stay on task"))
+pause(2)
+check("stay returns to TextEdit", frontmost() == "TextEdit")
+check("open panel with step", ui.click("Write essay", role: nil))
+check("panel shows next step", ui.wait("Next step: send mail") != nil)
+shot("11-next-step")
+check("step done", ui.click("Step done"))
+check("step cleared", ui.find("send mail") == nil)
+Input.key(53)
+
+// 12. Zurück während "Kurz raus": Karte mit dem Schritt
+activate("Calculator", wait: 3)
+check("quick look before return", ui.click("Quick look"))
+check("type step for return", ui.click("Next step when", role: "AXTextField"))
+Input.type("call mum")
+pause(5)
+check("take second break", ui.click("2 minutes off"))
+activate("TextEdit", wait: 2)
+check("welcome back card", ui.wait("Welcome back") != nil && ui.find("call mum") != nil)
+shot("12-welcome-back")
+check("dismiss card", ui.click("Got it"))
+check("card gone", ui.find("Welcome back") == nil)
+
+// 13. Fünf Minuten gesperrt (Meldung wie vom System, ohne Sofortzustellung)
+func postLock(_ name: String) {
+    DistributedNotificationCenter.default().postNotificationName(
+        Notification.Name(name), object: nil, userInfo: nil, deliverImmediately: false)
+}
+postLock("com.apple.screenIsLocked")
+pause(305)
+postLock("com.apple.screenIsUnlocked")
+check("welcome back after lock", ui.wait("Welcome back") != nil)
+shot("13-after-lock")
+check("dismiss after lock", ui.click("Got it"))
+check("open panel after lock", ui.click("Write essay", role: nil))
+check("lock time did not count", ui.find("Write essay · 0") != nil)
+check("end extended task", ui.click("End task"))
+check("no +10 min after ending", ui.wait("Task ended") != nil && ui.find("+10 min") == nil)
+check("close summary again", ui.click("Done"))
+let extended = (try? String(contentsOf: history, encoding: .utf8)) ?? ""
+check("history has longer plan", extended.contains("\"planned\":660"))
+check("thought saved exactly once", extended.components(separatedBy: "half typed idea").count == 2)
+
+// 14. Historie und Einstellungen
 activate("/Applications/StayFocused.app", wait: 3)
 check("panel reopens", ui.wait("What are you working on") != nil)
 check("open history", ui.click("History"))
@@ -163,6 +228,33 @@ activate("/Applications/StayFocused.app", wait: 3)
 check("open settings", ui.click("Settings"))
 check("radar toggle present", ui.wait("Hop radar") != nil)
 shot("10-settings")
+
+// 15. Einstellungen wirken
+func radarSetting() -> Bool? {
+    CFPreferencesAppSynchronize("local.stayfocused" as CFString)
+    return CFPreferencesCopyAppValue("radar" as CFString, "local.stayfocused" as CFString) as? Bool
+}
+check("radar switch off", ui.clickLastCheckbox() && radarSetting() == false)
+check("radar switch on", ui.clickLastCheckbox() && radarSetting() == true)
+check("language menu", ui.click("English", role: "AXPopUpButton"))
+check("choose German", ui.click("Deutsch", role: "AXMenuItem"))
+check("settings in German", ui.wait("Beim Mac-Start öffnen") != nil)
+shot("15-german")
+check("language menu again", ui.click("Deutsch", role: "AXPopUpButton"))
+check("choose English", ui.click("English", role: "AXMenuItem"))
+check("settings in English", ui.wait("Launch at login") != nil)
+
+// 16. Eintrag aus der Historie löschen
+func entries() -> Int {
+    ((try? String(contentsOf: history, encoding: .utf8)) ?? "").components(separatedBy: "\"task\":").count - 1
+}
+let before = entries()
+activate("/Applications/StayFocused.app", wait: 3)
+check("open history again", ui.click("History"))
+check("context menu on entry", ui.rightClick("Write essay"))
+check("delete entry", ui.click("Delete", role: "AXMenuItem"))
+pause(1)
+check("entry deleted", entries() == before - 1)
 
 if !failures.isEmpty { print("--- accessibility tree ---\n\(ui.dump())") }
 running.terminate()

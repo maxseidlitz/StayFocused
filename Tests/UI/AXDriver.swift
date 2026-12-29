@@ -75,6 +75,23 @@ struct AXDriver {
         return true
     }
 
+    @discardableResult
+    func rightClick(_ text: String) -> Bool {
+        guard let element = wait(text), let rect = frame(element) else { return false }
+        Input.click(CGPoint(x: rect.midX, y: rect.midY), button: .right)
+        pause(0.7)
+        return true
+    }
+
+    /// Schalter in Formularen tragen ihren Text nicht selbst: über die Position wählen
+    func clickLastCheckbox() -> Bool {
+        let boxes = all().filter { attribute($0, "AXRole") == "AXCheckBox" }
+        guard let last = boxes.last, let rect = frame(last) else { return false }
+        Input.click(CGPoint(x: rect.midX, y: rect.midY))
+        pause(0.7)
+        return true
+    }
+
     func dump() -> String {
         all().prefix(200).map { element in
             let role: String = attribute(element, "AXRole") ?? "?"
@@ -84,11 +101,12 @@ struct AXDriver {
 }
 
 enum Input {
-    static func click(_ point: CGPoint) {
-        post(CGEvent(mouseEventSource: nil, mouseType: .mouseMoved, mouseCursorPosition: point, mouseButton: .left))
+    static func click(_ point: CGPoint, button: CGMouseButton = .left) {
+        post(CGEvent(mouseEventSource: nil, mouseType: .mouseMoved, mouseCursorPosition: point, mouseButton: button))
         pause(0.15)
-        for type in [CGEventType.leftMouseDown, .leftMouseUp] {
-            post(CGEvent(mouseEventSource: nil, mouseType: type, mouseCursorPosition: point, mouseButton: .left))
+        let types: [CGEventType] = button == .left ? [.leftMouseDown, .leftMouseUp] : [.rightMouseDown, .rightMouseUp]
+        for type in types {
+            post(CGEvent(mouseEventSource: nil, mouseType: type, mouseCursorPosition: point, mouseButton: button))
             pause(0.08)
         }
     }
