@@ -5,6 +5,12 @@ import SwiftUI
 
 extension Controller {
     func showHistory() {
+        NSLog("SFDBG showHistory old=%d hidden=%d", historyWindow == nil ? 0 : 1, NSApp.isHidden ? 1 : 0)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+            let w = self.historyWindow
+            NSLog("SFDBG later visible=%d hidden=%d active=%d frame=%@", w?.isVisible == true ? 1 : 0,
+                  NSApp.isHidden ? 1 : 0, NSApp.isActive ? 1 : 0, NSStringFromRect(w?.frame ?? .zero))
+        }
         popover.performClose(nil)
         accrue()
         if let session { history.save(session) }

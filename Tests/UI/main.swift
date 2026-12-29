@@ -42,6 +42,7 @@ func sleepUntilCapture() {
     pause(1)
 }
 
+setvbuf(stdout, nil, _IONBF, 0)
 print("accessibility trusted: \(AXIsProcessTrusted())")
 let history = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
     .appendingPathComponent("StayFocused/history.json")
@@ -230,6 +231,9 @@ let listed = ui.wait("Write essay") != nil
 check("history lists task", listed)
 if !listed {
     print("--- accessibility tree --- (history missing)\n\(ui.dump())")
+    print("note hidden \(running.isHidden)")
+    run("/bin/bash", ["-c", "log show --last 2m --style compact --predicate 'eventMessage CONTAINS \"SFDBG\"'"
+        + " | grep SFDBG | sed 's/.*SFDBG/note SFDBG/' | cut -c1-900"])
     activate("/Applications/StayFocused.app", wait: 3)
     print("note retry click \(ui.click("History")), lists \(ui.wait("Write essay") != nil)")
 }
