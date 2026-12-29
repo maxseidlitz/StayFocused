@@ -233,7 +233,7 @@ if !listed {
     print("--- accessibility tree --- (history missing)\n\(ui.dump())")
     print("note hidden \(running.isHidden)")
     let debug = (try? String(contentsOfFile: "/tmp/sfdbg.log", encoding: .utf8)) ?? "no log file"
-    for line in debug.split(separator: "\n").suffix(8) { print("note SFDBG \(line.prefix(260))") }
+    for line in debug.split(separator: "\n").suffix(12) { print("note SFDBG \(line.prefix(420))") }
     activate("/Applications/StayFocused.app", wait: 3)
     print("note retry click \(ui.click("History")), lists \(ui.wait("Write essay") != nil)")
 }

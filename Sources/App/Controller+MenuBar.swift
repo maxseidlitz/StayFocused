@@ -36,7 +36,13 @@ extension Controller {
     }
 
     private func installClickMonitor() {
-        clickMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
+        sfdbg("install monitor, previous=\(clickMonitor != nil)")
+        _ = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .leftMouseUp]) { event in
+            sfdbg("local \(event.type.rawValue) \(event.window.map { "\(type(of: $0)) \($0.frame)" } ?? "nil")")
+            return event
+        }
+        clickMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] event in
+            sfdbg("GLOBAL click at \(NSEvent.mouseLocation) win=\(event.windowNumber) active=\(NSApp.isActive)")
             self?.popover.performClose(nil)
         }
     }
