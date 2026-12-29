@@ -36,13 +36,15 @@ Done. Look for the target icon ◎ at the top right of your menu bar.
 ## Features
 
 - ☕ **Quick look:** a 5-second breather, your next step, then 2 minutes off on purpose
+- 👋 **Your way back:** your next step stays in the panel; after a lock of 5+ minutes a small card shows where you were
+- ➕ **+10 minutes** when time is up, same task, same history entry
 - 🅿️ **Park a thought:** `⌃⌥P` saves an idea; you get the list when the task ends
 - 🐇 **Hop radar:** a gentle hint if you switch apps a lot without a task (can be turned off)
 - 🎯 Task and remaining time in the menu bar, no Dock icon
 - 🪟 All apps you didn’t allow are hidden when you start, and again when you click “Back to my task”
 - 🚨 Full-screen reminder on every display; clicks next to the card pass through
 - ➕ More apps only if you explicitly allow them
-- 📊 History: time per app, split into focus and distraction
+- 📊 History: time per app, split into focus and distraction, plus how often you got back on track
 - 😴 Pauses during sleep and on the lock screen
 - 🌍 English, German, Turkish: follows your Mac’s language, changeable in Settings (⚙)
 - 🚀 Launches at login (switch it off in Settings)

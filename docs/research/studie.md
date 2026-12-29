@@ -60,6 +60,33 @@ Ende des Tasks und in der Historie.
 Läuft kein Task und wechselst du innerhalb von 2 Minuten 8-mal die App, meldet sich StayFocused sanft
 (kein Vollbild): „Du springst gerade. Eine Sache wählen?“ Höchstens alle 30 Minuten, abschaltbar.
 
+## Nachtrag (Runde 3)
+
+Zwei Sprachmodell-Agenten haben erneut gesucht (Foren, App-Bewertungen, Studien; **wieder ohne Reddit**).
+Ihre Zitate stammen aus Suchzusammenfassungen und sind nicht an den Originalseiten geprüft, deshalb stehen
+sie hier nicht.
+
+**Neu belastbar:** [arXiv 2610.12629](https://arxiv.org/abs/2610.12629) wertet 5.379 Beiträge aus r/ADHD aus
+(Sekundäranalyse anderer, keine eigene Reddit-Recherche; Preprint; an den zitierten Stellen im Volltext geprüft).
+
+- Schuld und Selbstvorwürfe: 55,1 % der Beiträge. Ausweichen statt anfangen: 68,9 %.
+- Manche Mitglieder werten es als Erfolg, Ablenkung früher zu bemerken und zurückzukommen. Die Autoren
+  schlagen vor, die Rückkehr als Fortschritt zu zeigen und einen machbaren nächsten Schritt anzubieten,
+  und schreiben selbst, dass die Wirkung **nicht belegt** ist.
+- Grenzen: Es geht um digitales Leben allgemein, nicht um App-Wechsel am Mac. Unterbrechungen innerhalb
+  einer Aufgabe waren das seltenste Thema (3,4 %), die Rückkehrkarte ist also schwach belegt.
+
+| Änderung | Warum |
+|---|---|
+| Nächster Schritt bleibt sichtbar, Karte nach 5+ Minuten Sperre | „machbarer nächster Schritt“; vorher sah man die Notiz nur im Warnbild |
+| „+10 min“ bei „Zeit um“ | Das harte Ende unterbricht, wenn man gerade drin ist (nur Einzelstimmen) |
+| „2× zurückgefunden“ statt „2× abgelenkt“ | Rückkehr als Fortschritt, weniger Selbstvorwurf |
+
+Zurückgestellt: Erkennen eines einzelnen langen Abschweifens (Fehlalarme), Ablenkung innerhalb erlaubter
+Apps (braucht weitere Berechtigungen), längere Pause bei wiederholtem „Kurz raus“ (nicht belegt).
+
+Bekannte Grenze: Wer weggeht, ohne zu sperren, sammelt weiter Fokuszeit, solange eine erlaubte App vorne ist.
+
 ## Bewusst nicht gebaut
 
 - **Websites/Tabs blockieren:** braucht Bedienungshilfen- oder Netzwerkrechte und bricht das Datenschutzversprechen.
@@ -78,4 +105,5 @@ Läuft kein Task und wechselst du innerhalb von 2 Minuten 8-mal die App, meldet 
 - https://pmc.ncbi.nlm.nih.gov/articles/PMC9974409
 - https://www.socmot.uni-konstanz.de/publications/implementation-intentions-facilitate-response-inhibition-adhd-children
 - https://dl.acm.org/doi/10.1145/3772318.3790801
+- https://arxiv.org/abs/2610.12629
 - https://github.com/SelfControlApp/selfcontrol/issues

@@ -38,13 +38,15 @@ Uygulama Mac'inin dilini kullanır. Dili Ayarlar'dan (⚙) değiştirebilirsin.
 ## Özellikler
 
 - ☕ **Kısa mola:** 5 saniye nefes, sıradaki adımını not et, sonra bilinçli 2 dakika serbest
+- 👋 **Geri dönüş yolun:** sıradaki adım panelde kalır; 5 dakikadan uzun bir kilitten sonra küçük bir kart nerede kaldığını gösterir
+- ➕ Süre dolunca **+10 dakika**: aynı görev, geçmişte aynı kayıt
 - 🅿️ **Düşünce park et:** `⌃⌥P` fikri kaydeder, liste görev bitince gelir
 - 🐇 **Zıplama radarı:** görev yokken çok uygulama değiştirirsen nazik bir uyarı (kapatılabilir)
 - 🎯 Görev ve kalan süre menü çubuğunda, Dock simgesi yok
 - 🪟 Başlarken ve “Göreve dön”e tıklayınca izin verilmeyen tüm uygulamalar gizlenir
 - 🚨 Tüm ekranlarda tam ekran uyarı; kartın dışındaki tıklamalar geçer
 - ➕ Başka uygulamalara yalnızca sen izin verirsen
-- 📊 Geçmiş: uygulama başına süre, odak ve dikkat dağınıklığı ayrı
+- 📊 Geçmiş: uygulama başına süre, odak ve dikkat dağınıklığı ayrı; kaç kez geri döndüğün de görünür
 - 😴 Uyku ve kilit ekranında duraklar
 - 🌍 İngilizce, Almanca, Türkçe: Mac'in dilini izler
 - 🚀 Mac açılınca başlar (Ayarlar'dan kapatılabilir)
