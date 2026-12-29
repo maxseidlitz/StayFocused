@@ -21,6 +21,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSWi
     var historyWindow: NSWindow?
     var settingsWindow: NSWindow?
     var capturePanel: NSPanel?
+    var previousApp: NSRunningApplication?   // zuletzt vordere fremde App
     var captureDraft = ""   // noch nicht mit ⏎ bestätigter Gedanke
     var hotKey: HotKey?   // nur während eines Tasks belegt
     var hops = HopDetector()
@@ -57,9 +58,12 @@ final class Controller: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSWi
     func yieldFocus() {
         DispatchQueue.main.async {
             guard self.session != nil, self.capturePanel == nil, NSApp.isActive,
-                  !NSApp.windows.contains(where: { $0.isVisible && $0.styleMask.contains(.titled) })
+                  !NSApp.windows.contains(where: { $0.isVisible && $0.styleMask.contains(.titled) }),
+                  let previous = self.previousApp
             else { return }
-            NSApp.hide(nil)
+            // Nicht NSApp.hide: ausgeblendet sähen Bedienungshilfen (VoiceOver) die Warnkarte nicht
+            NSApp.yieldActivation(to: previous)
+            previous.activate()
         }
     }
 

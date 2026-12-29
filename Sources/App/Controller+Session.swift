@@ -59,6 +59,7 @@ extension Controller {
 
     func switched(to app: NSRunningApplication?) {
         accrue()
+        if let app, app.bundleIdentifier != Bundle.main.bundleIdentifier { previousApp = app }
         engine.activate(trackedApp(id: app?.bundleIdentifier, name: app?.localizedName,
                                    ownID: Bundle.main.bundleIdentifier),
                         frontmostID: app?.bundleIdentifier)
