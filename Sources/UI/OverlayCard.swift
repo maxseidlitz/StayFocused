@@ -4,11 +4,18 @@ import SwiftUI
 // Eigener Stil: System-Buttons wirken im nicht aktiven Panel ausgegraut
 struct PillStyle: ButtonStyle {
     let fill: Color
+    var text: Color = .white
+    @Environment(\.isEnabled) private var isEnabled
+
+    /// Zweitknopf: dunkle Schrift im hellen, helle im dunklen Modus
+    static let quiet = PillStyle(fill: .primary.opacity(0.12), text: .primary)
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.title3.weight(.semibold)).foregroundStyle(.white)
+            .font(.title3.weight(.semibold)).foregroundStyle(text)
             .padding(.horizontal, 26).padding(.vertical, 11)
             .background(fill.opacity(configuration.isPressed ? 0.7 : 1), in: Capsule())
+            .opacity(isEnabled ? 1 : 0.45)
             .contentShape(Capsule())
     }
 }
@@ -39,7 +46,7 @@ struct OverlayCard: View {
     private var buttons: some View {
         HStack(spacing: 12) {
             if let secondary {
-                Button(secondary, action: secondaryAction).buttonStyle(PillStyle(fill: .gray.opacity(0.35)))
+                Button(secondary, action: secondaryAction).buttonStyle(PillStyle.quiet)
             }
             Button(primary, action: action).buttonStyle(PillStyle(fill: tint))
         }

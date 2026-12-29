@@ -41,7 +41,7 @@ struct WarningCard: View {
                     secondsLeft = Self.breathSeconds
                     breathing = true
                 }
-                .buttonStyle(PillStyle(fill: .gray.opacity(0.35)))
+                .buttonStyle(PillStyle.quiet)
                 Button(loc("Back to my task", "Zurück zur Aufgabe", "Göreve dön"), action: onBack)
                     .buttonStyle(PillStyle(fill: .red))
             }
@@ -73,7 +73,7 @@ struct WarningCard: View {
                 Button(loc("Stay on task", "Doch dranbleiben", "Görevde kal"), action: onBack)
                     .buttonStyle(PillStyle(fill: .green))
                 Button(peekLabel) { onPeek(step) }
-                    .buttonStyle(PillStyle(fill: .gray.opacity(secondsLeft > 0 ? 0.2 : 0.55)))
+                    .buttonStyle(PillStyle.quiet)
                     .disabled(secondsLeft > 0)
             }
             .padding(.top, 8)

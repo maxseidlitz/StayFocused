@@ -17,7 +17,7 @@ struct NudgeView: View {
                 Button(loc("Pick a task", "Task wählen", "Görev seç"), action: onStart)
                     .buttonStyle(PillStyle(fill: .accentColor))
                 Button(loc("Not now", "Jetzt nicht", "Şimdi değil"), action: onDismiss)
-                    .buttonStyle(PillStyle(fill: .gray.opacity(0.35)))
+                    .buttonStyle(PillStyle.quiet)
             }
         }
         .padding(18)

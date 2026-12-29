@@ -20,6 +20,21 @@ extension Controller {
         panel.contentView = host
         panel.makeKeyAndOrderFront(nil)
         capturePanel = panel
+        focusTextField(in: panel, host: host)
+    }
+
+    // Sofort fokussieren: @FocusState greift erst später, der erste Buchstabe ginge verloren
+    private func focusTextField(in panel: NSPanel, host: NSView) {
+        host.layoutSubtreeIfNeeded()
+        var queue: [NSView] = [host]
+        while !queue.isEmpty {
+            let view = queue.removeFirst()
+            if let field = view as? NSTextField, field.isEditable {
+                panel.makeFirstResponder(field)
+                return
+            }
+            queue += view.subviews
+        }
     }
 
     func park(_ text: String) {
