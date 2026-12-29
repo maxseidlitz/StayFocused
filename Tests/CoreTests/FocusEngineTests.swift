@@ -101,3 +101,31 @@ final class FocusEngineTests: XCTestCase {
         XCTAssertNil(FocusEngine().returnTarget(allowed: []) { _ in true })
     }
 }
+
+final class FocusEngineRegressionTests: XCTestCase {
+    func testReturnTargetSkipsRevokedApp() {
+        var engine = FocusEngine()
+        let session = makeSession()
+        engine.begin(allowed: session.allowed, now: 0)
+        let other = AppRef(id: "other", name: "Other")
+        XCTAssertEqual(engine.returnTarget(allowed: [other], isRunning: { _ in true }), "other")
+    }
+
+    func testDetourCountsOnceUntilBackInAllowedApp() {
+        var engine = FocusEngine()
+        let session = makeSession()
+        engine.begin(allowed: session.allowed, now: 0)
+        XCTAssertTrue(engine.takeNewDetour())
+        XCTAssertFalse(engine.takeNewDetour())
+        engine.activate(session.allowed.first)
+        _ = engine.evaluate(session, now: 1, warningVisible: false)
+        XCTAssertTrue(engine.takeNewDetour())
+    }
+
+    func testMissedSwitchAfterNeutralApp() {
+        var engine = FocusEngine()
+        engine.activate(nil, frontmostID: "com.apple.Spotlight")
+        XCTAssertTrue(engine.missedSwitch(frontmostID: "web"))
+        XCTAssertFalse(engine.missedSwitch(frontmostID: "com.apple.Spotlight"))
+    }
+}

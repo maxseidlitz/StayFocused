@@ -36,13 +36,15 @@ extension Controller {
     func away(_ reason: AwayReason, _ isAway: Bool) {
         accrue()
         engine.setAway(reason, isAway)
-        if isAway { overlay.hide() }
+        // Die "Zeit um"-Karte (session == nil) bleibt stehen
+        if isAway, session != nil { overlay.hide() }
     }
 
     func switched(to app: NSRunningApplication?) {
         accrue()
         engine.activate(trackedApp(id: app?.bundleIdentifier, name: app?.localizedName,
-                                   ownID: Bundle.main.bundleIdentifier))
+                                   ownID: Bundle.main.bundleIdentifier),
+                        frontmostID: app?.bundleIdentifier)
         evaluate()
         updateTitle()
     }
@@ -86,7 +88,7 @@ extension Controller {
 
     private func warn() {
         guard let task = session?.task else { return }
-        session?.distractions += 1
+        if engine.takeNewDetour() { session?.distractions += 1 }
         NSSound(named: "Funk")?.play()
         overlay.showWarning(task: task, onBack: { [weak self] in self?.goBack() })
     }

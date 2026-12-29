@@ -49,7 +49,8 @@ extension Controller {
         let alreadySet = UserDefaults.standard.bool(forKey: "autostartSet")
         guard shouldEnableAutostart(bundlePath: Bundle.main.bundlePath, alreadySet: alreadySet) else { return }
         setAutostart(true)
-        UserDefaults.standard.set(true, forKey: "autostartSet")
+        // Schlägt die Anmeldung fehl, beim nächsten Start erneut versuchen
+        if autostart { UserDefaults.standard.set(true, forKey: "autostartSet") }
     }
 
     func welcomeOnce() {

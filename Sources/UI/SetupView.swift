@@ -40,7 +40,9 @@ struct SetupView: View {
                 }
             }
             Spacer()
-            TextField("", value: $minutes, format: .number)
+            // Text statt value:, sonst zählt eine getippte Dauer erst nach Return
+            TextField("", text: Binding(get: { minutes > 0 ? String(minutes) : "" },
+                                        set: { minutes = Int($0.filter(\.isNumber).prefix(4)) ?? 0 }))
                 .textFieldStyle(.plain).multilineTextAlignment(.trailing).frame(width: 34)
             Text(loc("min", "min", "dk")).foregroundStyle(.secondary)
         }

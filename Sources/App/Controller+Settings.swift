@@ -19,7 +19,7 @@ extension Controller {
         installEditMenu()
         historyWindow?.close()
         settingsWindow?.title = loc("Settings", "Einstellungen", "Ayarlar")
-        overlay.hide()   // erscheint beim nächsten Tick in der neuen Sprache
+        if session != nil { overlay.hide() }   // erscheint beim nächsten Tick in der neuen Sprache
         updateTitle()
     }
 }

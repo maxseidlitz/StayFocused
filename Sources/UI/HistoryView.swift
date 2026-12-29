@@ -65,7 +65,10 @@ struct HistoryView: View {
             }
         }
         .contextMenu {
-            Button(loc("Delete", "Löschen", "Sil"), role: .destructive) { controller.history.delete(s.id) }
+            // Der laufende Task würde beim nächsten Speichern wieder auftauchen
+            if s.id != controller.session?.id {
+                Button(loc("Delete", "Löschen", "Sil"), role: .destructive) { controller.history.delete(s.id) }
+            }
         }
     }
 }

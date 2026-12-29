@@ -23,6 +23,8 @@ struct FocusEngine {
     private var foreignSince: TimeInterval?
     private var lastTick: TimeInterval = 0
     private var lastSave: TimeInterval = 0
+    private var frontmostID: String?
+    private var detourCounted = false
 
     var isAway: Bool { !awayReasons.isEmpty }
 
@@ -32,6 +34,7 @@ struct FocusEngine {
         lastSave = now
         foreignSince = nil
         lastAllowed = allowed.first?.id
+        detourCounted = false
     }
 
     /// Seit dem letzten Aufruf vergangene Zeit; nil, solange pausiert ist
@@ -51,15 +54,16 @@ struct FocusEngine {
         foreignSince = nil
     }
 
-    mutating func activate(_ app: AppRef?) {
+    mutating func activate(_ app: AppRef?, frontmostID: String? = nil) {
         current = app
+        self.frontmostID = frontmostID ?? app?.id
         foreignSince = nil
     }
 
     /// Ist eine andere App vorne, als gemeldet wurde?
     func missedSwitch(frontmostID: String?) -> Bool {
-        guard let id = frontmostID else { return false }
-        return id != (current?.id ?? id)
+        guard let id = frontmostID, let seen = self.frontmostID else { return false }
+        return id != seen
     }
 
     /// Schonfrist neu beginnen
@@ -70,13 +74,22 @@ struct FocusEngine {
     mutating func evaluate(_ session: Session?, now: TimeInterval, warningVisible: Bool) -> Verdict {
         guard let session, !isAway else { return .keep }
         guard let app = current, !session.isAllowed(app.id) else {
-            if let app = current { lastAllowed = app.id }
+            if let app = current {
+                lastAllowed = app.id
+                detourCounted = false
+            }
             foreignSince = nil
             return .hide
         }
         let since = foreignSince ?? now
         foreignSince = since
         return now - since >= Self.gracePeriod && !warningVisible ? .warn : .keep
+    }
+
+    /// true nur beim ersten Warnen eines Abstechers; erneutes Einblenden zählt nicht doppelt
+    mutating func takeNewDetour() -> Bool {
+        defer { detourCounted = true }
+        return !detourCounted
     }
 
     /// true, wenn die laufende Sitzung wieder gespeichert werden soll
@@ -88,7 +101,9 @@ struct FocusEngine {
 
     /// App für "Zurück zur Aufgabe": zuletzt genutzte oder erste laufende freigegebene, sonst die erste
     func returnTarget(allowed: [AppRef], isRunning: (String) -> Bool) -> String? {
-        let ids = [lastAllowed].compactMap { $0 } + allowed.map(\.id)
+        let allowedIDs = allowed.map(\.id)
+        // Eine gerade entzogene App darf nicht zurückgeholt werden
+        let ids = [lastAllowed].compactMap { $0 }.filter(allowedIDs.contains) + allowedIDs
         return ids.first(where: isRunning) ?? ids.first
     }
 }

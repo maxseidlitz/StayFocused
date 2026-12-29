@@ -9,7 +9,16 @@ private final class FirstClickHostingView<V: View>: NSHostingView<V> {
 
 final class Overlay {
     private var windows: [NSWindow] = []
+    private var rebuild: (() -> Void)?
+    private var screenObserver: NSObjectProtocol?
     var isVisible: Bool { !windows.isEmpty }
+
+    init() {
+        // Monitor an- oder abgesteckt: Hinweis auf allen Bildschirmen neu aufbauen
+        screenObserver = NotificationCenter.default.addObserver(
+            forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main
+        ) { [weak self] _ in self?.rebuild?() }
+    }
 
     func showWarning(task: String, onBack: @escaping () -> Void) {
         show(OverlayCard(
@@ -33,10 +42,12 @@ final class Overlay {
     func hide() {
         windows.forEach { $0.orderOut(nil) }
         windows = []
+        rebuild = nil
     }
 
     private func show(_ card: OverlayCard) {
         hide()
+        rebuild = { [weak self] in self?.show(card) }
         for screen in NSScreen.screens {
             windows += [backdropPanel(card, on: screen), cardPanel(card, on: screen)]
         }
@@ -69,6 +80,7 @@ final class Overlay {
         p.backgroundColor = .clear
         p.hasShadow = false
         p.hidesOnDeactivate = false
+        p.canHide = false   // NSApp.hide nach dem Schließen eines Fensters darf die Warnung nicht schlucken
         p.isReleasedWhenClosed = false
         return p
     }

@@ -1,5 +1,6 @@
 // Fenster für Historie und Einstellungen
 import AppKit
+import ServiceManagement
 import SwiftUI
 
 extension Controller {
@@ -14,6 +15,7 @@ extension Controller {
     func showSettings() {
         popover.performClose(nil)
         settingsWindow?.close()
+        autostart = SMAppService.mainApp.status == .enabled   // evtl. in den Systemeinstellungen geändert
         settingsWindow = openWindow(loc("Settings", "Einstellungen", "Ayarlar"), SettingsView(controller: self))
     }
 
