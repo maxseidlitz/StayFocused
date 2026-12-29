@@ -9,6 +9,18 @@ permissions:
   contents: read
 
 jobs:
+  # Lint, Architektur, Tests, Website: dieselbe Prüfung wie lokal (docs/QUALITY.md)
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Check
+        env:
+          CHECK_DOCKER: "1"
+        run: scripts/check.sh
+
   build:
     runs-on: macos-26
     steps:
@@ -16,9 +28,15 @@ jobs:
         with:
           persist-credentials: false
       - name: Test
-        run: swiftc Core.swift Tests/main.swift -o "$RUNNER_TEMP/test" && "$RUNNER_TEMP/test"
+        run: |
+          set -o pipefail
+          swift test 2>&1 | tee test.log || { grep -E 'error:' test.log | head -10 | sed 's/^/::error::/'; exit 1; }
+      - name: Type-check screenshot tool
+        run: swiftc -typecheck -parse-as-library -D SCREENSHOTS -import-objc-header Tests/VirtualDisplay.h Sources/*/*.swift Tests/Screenshots.swift
       - name: Build DMG
-        run: ./build.sh dmg
+        run: |
+          set -o pipefail
+          ./build.sh dmg 2>&1 | tee build.log || { grep -E 'error:' build.log | head -10 | sed 's/^/::error::/'; exit 1; }
       - name: Check DMG
         run: |
           # macOS-Runner melden direkt nach dem Bauen manchmal "Resource temporarily unavailable"
@@ -55,10 +73,34 @@ jobs:
           name: screenshots
           path: shots
 
+  # Klicktest: echte App, echte Maus- und Tastatureingaben (Tests/UI)
+  ui:
+    if: github.event_name == 'pull_request'
+    runs-on: macos-26
+    timeout-minutes: 30
+    permissions:
+      contents: write   # nur für lose Blobs mit den Screenshots
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build and install
+        run: |
+          set -o pipefail
+          ./build.sh 2>&1 | tee build.log || { grep -E 'error:' build.log | head -10 | sed 's/^/::error::/'; exit 1; }
+          swiftc -O Tests/UI/*.swift -o "$RUNNER_TEMP/uitest" 2>&1 | tee build.log || { grep -E 'error:' build.log | head -10 | sed 's/^/::error::/'; exit 1; }
+      - name: Click through the app
+        run: |
+          set -o pipefail
+          "$RUNNER_TEMP/uitest" "$RUNNER_TEMP/shots" | tee "$RUNNER_TEMP/ui.log"
+      - name: Publish results
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/publish-ui-results.sh "$RUNNER_TEMP/ui.log" "$RUNNER_TEMP/shots"
+
   # Nach dem Merge auf main: neue Version in build.sh = neues Release
   release:
     if: github.event_name == 'push'
-    needs: build
+    needs: [check, build]
     runs-on: ubuntu-latest
     permissions:
       contents: write

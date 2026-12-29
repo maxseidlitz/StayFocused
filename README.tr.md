@@ -37,11 +37,16 @@ Uygulama Mac'inin dilini kullanır. Dili Ayarlar'dan (⚙) değiştirebilirsin.
 
 ## Özellikler
 
+- ☕ **Kısa mola:** 5 saniye nefes, sıradaki adımını not et, sonra bilinçli 2 dakika serbest
+- 👋 **Geri dönüş yolun:** sıradaki adım panelde kalır; 5 dakikadan uzun bir kilitten sonra küçük bir kart nerede kaldığını gösterir
+- ➕ Süre dolunca **+10 dakika**: aynı görev, geçmişte aynı kayıt
+- 🅿️ **Düşünce park et:** `⌃⌥P` fikri kaydeder, liste görev bitince gelir
+- 🐇 **Zıplama radarı:** görev yokken çok uygulama değiştirirsen nazik bir uyarı (kapatılabilir)
 - 🎯 Görev ve kalan süre menü çubuğunda, Dock simgesi yok
 - 🪟 Başlarken ve “Göreve dön”e tıklayınca izin verilmeyen tüm uygulamalar gizlenir
 - 🚨 Tüm ekranlarda tam ekran uyarı; kartın dışındaki tıklamalar geçer
 - ➕ Başka uygulamalara yalnızca sen izin verirsen
-- 📊 Geçmiş: uygulama başına süre, odak ve dikkat dağınıklığı ayrı
+- 📊 Geçmiş: uygulama başına süre, odak ve dikkat dağınıklığı ayrı; kaç kez geri döndüğün de görünür
 - 😴 Uyku ve kilit ekranında duraklar
 - 🌍 İngilizce, Almanca, Türkçe: Mac'in dilini izler
 - 🚀 Mac açılınca başlar (Ayarlar'dan kapatılabilir)
@@ -51,6 +56,10 @@ Uygulama Mac'inin dilini kullanır. Dili Ayarlar'dan (⚙) değiştirebilirsin.
 | Yeni görev | Çalışıyor |
 | :---: | :---: |
 | <img src="docs/screenshots/tr/auswahl.png" width="340" alt="Yeni görev"> | <img src="docs/screenshots/tr/laufend.png" width="340" alt="Çalışıyor"> |
+
+| Kısa mola | Zıplama radarı |
+| :---: | :---: |
+| <img src="docs/screenshots/tr/pause.png" width="420" alt="Kısa mola"> | <img src="docs/screenshots/tr/radar.png" width="300" alt="Zıplama radarı"> |
 
 <img src="docs/screenshots/tr/warnung.png" alt="Tam ekran uyarı" width="100%">
 <p align="center"><img src="docs/screenshots/tr/historie.png" width="520" alt="Geçmiş"></p>

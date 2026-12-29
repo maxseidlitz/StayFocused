@@ -1,0 +1,64 @@
+# Strenge Regeln: scripts/check.sh läuft mit --strict, jede Warnung ist ein Fehler.
+included:
+  - Sources
+  - Tests
+  - scripts
+  - Package.swift
+excluded:
+  - Tests/UI   # Klicktest-Skript für CI (linearer Ablauf)
+  - Tests/Screenshots.swift   # CI-Werkzeug mit Beispieldaten; bewusst Force-Unwraps
+
+opt_in_rules:
+  - closure_body_length
+  - collection_alignment
+  - contains_over_first_not_nil
+  - empty_count
+  - empty_string
+  - explicit_init
+  - fatal_error_message
+  - first_where
+  - force_unwrapping
+  - implicitly_unwrapped_optional
+  - multiline_parameters
+  - redundant_nil_coalescing
+  - unneeded_parentheses_in_closure_argument
+  - yoda_condition
+
+disabled_rules:
+  - trailing_comma   # Kommas am Listenende sind hier erlaubt
+  - statement_position   # braucht SourceKit, das dem statischen Linux-Binary fehlt
+
+line_length:
+  warning: 120
+  error: 140
+file_length:
+  warning: 200
+  error: 300
+type_body_length:
+  warning: 150
+  error: 250
+function_body_length:
+  warning: 35
+  error: 60
+closure_body_length:
+  warning: 25
+  error: 40
+cyclomatic_complexity:
+  warning: 8
+  error: 12
+  ignores_case_statements: true
+function_parameter_count:
+  warning: 5
+  error: 6
+nesting:
+  type_level: 2
+  function_level: 2
+large_tuple:
+  warning: 3
+  error: 4
+identifier_name:
+  min_length: 1   # kurze Namen für kurze Geltungsbereiche (s, t, w)
+  max_length: 40
+type_name:
+  min_length: 3
+  max_length: 40

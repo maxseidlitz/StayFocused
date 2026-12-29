@@ -37,11 +37,16 @@ Die App nutzt die Sprache deines Macs. Ändern kannst du sie in den Einstellunge
 
 ## Funktionen
 
+- ☕ **Kurz raus:** 5 Sekunden durchatmen, nächsten Schritt notieren, dann bewusst 2 Minuten frei
+- 👋 **Dein Weg zurück:** der nächste Schritt steht im Panel; nach 5+ Minuten Sperre zeigt eine kleine Karte, wo du warst
+- ➕ **+10 Minuten**, wenn die Zeit um ist: gleicher Task, gleicher Eintrag in der Historie
+- 🅿️ **Gedanken parken:** `⌃⌥P` speichert den Einfall, die Liste kommt am Ende des Tasks
+- 🐇 **Spring-Radar:** sanfter Hinweis, wenn du ohne Task viel zwischen Apps springst (abschaltbar)
 - 🎯 Task und Restzeit in der Menüleiste, kein Dock-Symbol
 - 🪟 Beim Start und bei „Zurück zur Aufgabe“ werden alle nicht erlaubten Apps ausgeblendet
 - 🚨 Vollbild-Hinweis auf allen Bildschirmen, Klicks neben der Karte gehen durch
 - ➕ Weitere Apps gibst du nur ausdrücklich frei
-- 📊 Historie: Zeit pro App, getrennt nach Fokus und Ablenkung
+- 📊 Historie: Zeit pro App, getrennt nach Fokus und Ablenkung, plus wie oft du zurückgefunden hast
 - 😴 Pause bei Ruhezustand und gesperrtem Bildschirm
 - 🌍 Englisch, Deutsch, Türkisch: folgt der Sprache des Macs
 - 🚀 Startet mit dem Mac (in den Einstellungen abschaltbar)
@@ -51,6 +56,10 @@ Die App nutzt die Sprache deines Macs. Ändern kannst du sie in den Einstellunge
 | Task anlegen | Läuft |
 | :---: | :---: |
 | <img src="docs/screenshots/de/auswahl.png" width="340" alt="Task anlegen"> | <img src="docs/screenshots/de/laufend.png" width="340" alt="Läuft"> |
+
+| Kurz raus | Spring-Radar |
+| :---: | :---: |
+| <img src="docs/screenshots/de/pause.png" width="420" alt="Kurz raus"> | <img src="docs/screenshots/de/radar.png" width="300" alt="Spring-Radar"> |
 
 <img src="docs/screenshots/de/warnung.png" alt="Vollbild-Hinweis" width="100%">
 <p align="center"><img src="docs/screenshots/de/historie.png" width="520" alt="Historie"></p>

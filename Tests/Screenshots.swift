@@ -74,6 +74,7 @@ enum Screenshots {
             s.add(Double(minutes * 60) - away, app: editor)
             s.add(away, app: AppRef(id: "com.apple.Safari", name: "Safari"))
             s.distractions = count
+            s.returns = count
             controller.history.save(s)
         }
 
@@ -88,16 +89,23 @@ enum Screenshots {
             { capture("auswahl", popover.contentViewController!.view.window!)
               popover.close()
               var s = Session(task: task, planned: 2700, allowed: [editor, preview])
-              s.elapsed = 1038; s.distractions = 2
+              s.elapsed = 1038; s.distractions = 2; s.returns = 2
               controller.session = s
               showPanel() },
             { capture("laufend", popover.contentViewController!.view.window!)
               popover.close()
               showBackdrop()
-              overlay.showWarning(task: task, onBack: {}) },
+              overlay.showWarning(task: task, nextStep: nil, onBack: {}, onStay: { _ in }, onPeek: { _ in }) },
             { capture("warnung", nil)
               print("scale:", NSScreen.main!.backingScaleFactor)
               overlay.hide()
+              showExtra(WarningCard(task: task, nextStep: nil, onBack: {}, onStay: { _ in }, onPeek: { _ in }, breathing: true)) },
+            { capture("pause", extra)
+              showExtra(CaptureView(onSubmit: { _ in }, onCancel: {})) },
+            { capture("gedanke", extra)
+              showExtra(NudgeView(onStart: {}, onDismiss: {})) },
+            { capture("radar", extra)
+              extra?.orderOut(nil)
               backdrop.orderOut(nil)
               controller.session = nil
               controller.showHistory() },
@@ -118,6 +126,21 @@ enum Screenshots {
     static func appName(_ file: String) -> String {
         let url = NSWorkspace.shared.runningApplications.first { $0.bundleIdentifier == "com.apple.\(file)" }
         return url?.localizedName ?? file
+    }
+
+    static var extra: NSWindow?
+
+    // Einzelne Karte mittig über dem Hintergrund
+    static func showExtra(_ view: some View) {
+        extra?.orderOut(nil)
+        let host = NSHostingView(rootView: view)
+        let size = host.fittingSize
+        let screen = NSScreen.main!.frame
+        let window = KeyPanel.floating(NSRect(x: screen.midX - size.width / 2, y: screen.midY - size.height / 2,
+                                              width: size.width, height: size.height))
+        window.contentView = host
+        window.orderFrontRegardless()
+        extra = window
     }
 
     static func showPanel() {
