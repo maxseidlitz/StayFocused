@@ -98,6 +98,7 @@ enum Input {
             var units = Array(String(character).utf16)
             for down in [true, false] {
                 let event = CGEvent(keyboardEventSource: nil, virtualKey: 0, keyDown: down)
+                event?.flags = []   // sonst wirkt ⌃⌥ vom letzten Kürzel noch nach
                 event?.keyboardSetUnicodeString(stringLength: units.count, unicodeString: &units)
                 post(event)
             }
