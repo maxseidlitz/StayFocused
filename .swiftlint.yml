@@ -5,6 +5,7 @@ included:
   - scripts
   - Package.swift
 excluded:
+  - Tests/UI   # Klicktest-Skript für CI (linearer Ablauf)
   - Tests/Screenshots.swift   # CI-Werkzeug mit Beispieldaten; bewusst Force-Unwraps
 
 opt_in_rules:
