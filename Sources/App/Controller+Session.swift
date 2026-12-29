@@ -6,7 +6,7 @@ extension Controller {
         stop()
         overlay.hide()
         popover.performClose(nil)
-        closeNudge()
+        closeCorner()
         session = Session(task: task, planned: Double(minutes * 60), allowed: apps)
         engine.begin(allowed: apps, now: now)
         activity = ProcessInfo.processInfo.beginActivity(options: .userInitiatedAllowingIdleSystemSleep,
@@ -30,6 +30,7 @@ extension Controller {
         activity = nil
         hotKey = nil
         closeCapture()
+        closeCorner()
         hops.reset()
         overlay.hide()
         updateTitle()
@@ -50,11 +51,12 @@ extension Controller {
 
     func away(_ reason: AwayReason, _ isAway: Bool) {
         accrue()
-        engine.setAway(reason, isAway)
+        let gone = engine.setAway(reason, isAway)
         hops.reset()
-        if isAway { closeNudge() }
+        if isAway { closeCorner() }
         // Die "Zeit um"-Karte (session == nil) bleibt stehen
         if isAway, session != nil { overlay.hide() }
+        if let gone, gone >= FocusEngine.longAway { showReturnCard() }
     }
 
     func switched(to app: NSRunningApplication?) {
@@ -75,6 +77,8 @@ extension Controller {
         case .hide: overlay.hide()
         case .warn: warn()
         }
+        // Zurück während "Kurz raus": der gemerkte Schritt wartet
+        if engine.takeHomecoming()?.duringPeek == true, session?.nextStep != nil { showReturnCard() }
     }
 
     private func startTimer() {
@@ -112,9 +116,23 @@ extension Controller {
         guard let task = session?.task else { return }
         if engine.takeNewDetour() { session?.distractions += 1 }
         NSSound(named: "Funk")?.play()
+        closeCorner()
         overlay.showWarning(task: task, nextStep: session?.nextStep,
                             onBack: { [weak self] in self?.goBack() },
+                            onStay: { [weak self] step in self?.stay(nextStep: step) },
                             onPeek: { [weak self] step in self?.peek(nextStep: step) })
+    }
+
+    /// "Doch dranbleiben": der eingetippte Schritt geht nicht verloren
+    func stay(nextStep: String) {
+        session?.noteStep(nextStep)
+        if let session { history.save(session) }
+        goBack()
+    }
+
+    func clearNextStep() {
+        session?.nextStep = nil
+        if let session { history.save(session) }
     }
 
     /// "Kurz raus": Warnung für zwei Minuten aussetzen

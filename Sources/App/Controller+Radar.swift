@@ -1,10 +1,8 @@
 // Spring-Radar: sanfter Hinweis statt Vollbild, wenn ohne Task viel gesprungen wird
 import AppKit
-import SwiftUI
 
 extension Controller {
     static let radarKey = "radar"
-    static let nudgeSeconds: TimeInterval = 20
 
     var radarEnabled: Bool { UserDefaults.standard.object(forKey: Self.radarKey) as? Bool ?? true }
 
@@ -12,7 +10,7 @@ extension Controller {
         UserDefaults.standard.set(on, forKey: Self.radarKey)
         objectWillChange.send()
         hops.reset()
-        if !on { closeNudge() }
+        if !on { closeCorner() }
     }
 
     func watchHopping(_ app: AppRef?) {
@@ -22,27 +20,9 @@ extension Controller {
     }
 
     func showNudge() {
-        guard !popover.isShown, let screen = NSScreen.main else { return }
-        closeNudge()
-        let view = NudgeView(onStart: { [weak self] in
-            self?.closeNudge()
+        showCorner(NudgeView(onStart: { [weak self] in
+            self?.closeCorner()
             self?.showPanel()
-        }, onDismiss: { [weak self] in self?.closeNudge() })
-        let host = FirstClickHostingView(rootView: view)
-        let size = host.fittingSize
-        let area = screen.visibleFrame
-        let origin = NSPoint(x: area.maxX - size.width - 16, y: area.maxY - size.height - 12)
-        let panel = KeyPanel.floating(NSRect(origin: origin, size: size))
-        panel.contentView = host
-        panel.orderFrontRegardless()
-        nudgePanel = panel
-        DispatchQueue.main.asyncAfter(deadline: .now() + Self.nudgeSeconds) { [weak self, weak panel] in
-            if let panel, self?.nudgePanel === panel { self?.closeNudge() }
-        }
-    }
-
-    func closeNudge() {
-        nudgePanel?.orderOut(nil)
-        nudgePanel = nil
+        }, onDismiss: { [weak self] in self?.closeCorner() }))
     }
 }

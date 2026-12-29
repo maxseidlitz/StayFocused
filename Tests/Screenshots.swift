@@ -94,11 +94,11 @@ enum Screenshots {
             { capture("laufend", popover.contentViewController!.view.window!)
               popover.close()
               showBackdrop()
-              overlay.showWarning(task: task, nextStep: nil, onBack: {}, onPeek: { _ in }) },
+              overlay.showWarning(task: task, nextStep: nil, onBack: {}, onStay: { _ in }, onPeek: { _ in }) },
             { capture("warnung", nil)
               print("scale:", NSScreen.main!.backingScaleFactor)
               overlay.hide()
-              showExtra(WarningCard(task: task, nextStep: nil, onBack: {}, onPeek: { _ in }, breathing: true)) },
+              showExtra(WarningCard(task: task, nextStep: nil, onBack: {}, onStay: { _ in }, onPeek: { _ in }, breathing: true)) },
             { capture("pause", extra)
               showExtra(CaptureView(onSubmit: { _ in }, onCancel: {})) },
             { capture("gedanke", extra)

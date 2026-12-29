@@ -43,6 +43,11 @@ struct Session: Codable, Identifiable {
     /// Zählt eine bewusste Auszeit; ein leerer nächster Schritt überschreibt den alten nicht.
     mutating func recordPeek(nextStep step: String) {
         peeks = (peeks ?? 0) + 1
+        noteStep(step)
+    }
+
+    /// Der nächste Schritt für die Rückkehr; Leeres überschreibt nichts.
+    mutating func noteStep(_ step: String) {
         let trimmed = step.trimmingCharacters(in: .whitespacesAndNewlines)
         if !trimmed.isEmpty { nextStep = trimmed }
     }

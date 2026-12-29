@@ -7,6 +7,7 @@ struct WarningCard: View {
     let task: String
     let nextStep: String?
     let onBack: () -> Void
+    let onStay: (String) -> Void
     let onPeek: (String) -> Void
 
     @State var breathing = false   // Screenshots starten direkt in der Atempause
@@ -70,7 +71,7 @@ struct WarningCard: View {
                 .padding(.horizontal, 16).padding(.vertical, 10)
                 .background(.primary.opacity(0.1), in: Capsule())
             HStack(spacing: 12) {
-                Button(loc("Stay on task", "Doch dranbleiben", "Görevde kal"), action: onBack)
+                Button(loc("Stay on task", "Doch dranbleiben", "Görevde kal")) { onStay(step) }
                     .buttonStyle(PillStyle(fill: .green))
                 Button(peekLabel) { onPeek(step) }
                     .buttonStyle(PillStyle.quiet)

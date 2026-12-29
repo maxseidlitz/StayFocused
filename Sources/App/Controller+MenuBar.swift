@@ -23,7 +23,7 @@ extension Controller {
     func showPanel() {
         guard let button = statusItem?.button, !popover.isShown else { return }
         accrue()
-        closeNudge()
+        closeCorner()
         let host = NSHostingController(rootView: PanelView(controller: self))
         host.sizingOptions = .preferredContentSize
         popover.contentViewController = host

@@ -9,6 +9,7 @@ struct RunningView: View {
     var body: some View {
         countdown
         Text(session.task).font(.title3.weight(.semibold)).multilineTextAlignment(.center).lineLimit(2)
+        nextStep
         apps
         parkButton
         actions
@@ -29,6 +30,19 @@ struct RunningView: View {
         }
         .frame(width: 160, height: 160)
         .padding(.top, 6)
+    }
+
+    @ViewBuilder private var nextStep: some View {
+        if let step = session.nextStep {
+            let done = loc("Step done", "Schritt erledigt", "Adım tamam")
+            HStack {
+                Text(loc("Next step: ", "Nächster Schritt: ", "Sıradaki adım: ") + step)
+                    .font(.callout).fixedSize(horizontal: false, vertical: true)
+                Spacer()
+                Button { controller.clearNextStep() } label: { Image(systemName: "checkmark.circle") }
+                    .buttonStyle(.plain).help(done).accessibilityLabel(done)
+            }
+        }
     }
 
     private var apps: some View {

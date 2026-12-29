@@ -23,8 +23,10 @@ final class Overlay {
     func showWarning(task: String,
                      nextStep: String?,
                      onBack: @escaping () -> Void,
+                     onStay: @escaping (String) -> Void,
                      onPeek: @escaping (String) -> Void) {
-        show(WarningCard(task: task, nextStep: nextStep, onBack: onBack, onPeek: onPeek), tint: .red, task: task)
+        let card = WarningCard(task: task, nextStep: nextStep, onBack: onBack, onStay: onStay, onPeek: onPeek)
+        show(card, tint: .red, task: task)
     }
 
     func showDone(headline: String,

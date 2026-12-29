@@ -26,6 +26,7 @@ extension Controller {
         accrue()
         guard var s = session else { return }
         s.toggleAllowed(app)
+        if s.isAllowed(app.id), engine.current?.id == app.id { engine.cancelDetour() }
         session = s
         history.save(s)
         engine.restartGrace()

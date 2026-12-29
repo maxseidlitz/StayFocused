@@ -13,10 +13,16 @@ enum Verdict: Equatable {
     case warn   // neue Warnung zeigen
 }
 
+/// Rückkehr in die Aufgabe, nachdem gewarnt wurde
+struct Homecoming: Equatable {
+    let duringPeek: Bool
+}
+
 struct FocusEngine {
     static let gracePeriod: TimeInterval = 0.8   // gegen Flackern beim schnellen ⌘-Tab
     static let saveInterval: TimeInterval = 10
     static let peekDuration: TimeInterval = 120  // "Kurz raus": bewusste Auszeit
+    static let longAway: TimeInterval = 300      // ab hier hilft "Willkommen zurück"
 
     private(set) var current: AppRef?       // vorderste App (nil = neutral)
     private(set) var lastAllowed: String?
@@ -27,6 +33,8 @@ struct FocusEngine {
     private var frontmostID: String?
     private var detourCounted = false
     private var peekUntil: TimeInterval?
+    private var awaySince: Date?
+    private var homecoming: Homecoming?
 
     var isAway: Bool { !awayReasons.isEmpty }
 
@@ -38,6 +46,7 @@ struct FocusEngine {
         lastAllowed = allowed.first?.id
         detourCounted = false
         peekUntil = nil
+        homecoming = nil
     }
 
     /// Seit dem letzten Aufruf vergangene Zeit; nil, solange pausiert ist
@@ -46,15 +55,21 @@ struct FocusEngine {
         return isAway ? nil : now - lastTick
     }
 
-    mutating func setAway(_ reason: AwayReason, _ away: Bool) {
+    /// Liefert die Abwesenheit, sobald der letzte Pausengrund endet. `date` läuft im Schlaf weiter.
+    @discardableResult
+    mutating func setAway(_ reason: AwayReason, _ away: Bool, at date: Date = Date()) -> TimeInterval? {
         if away {
+            if awayReasons.isEmpty { awaySince = date }
             awayReasons.insert(reason)
-            return
+            return nil
         }
         awayReasons.remove(reason)
         // Aufwachen ohne "screensDidWake" o. Ä. darf nicht dauerhaft pausieren
         if reason == .lock { awayReasons.removeAll() }
         foreignSince = nil
+        guard awayReasons.isEmpty, let since = awaySince else { return nil }
+        awaySince = nil
+        return max(0, date.timeIntervalSince(since))
     }
 
     mutating func activate(_ app: AppRef?, frontmostID: String? = nil) {
@@ -77,11 +92,7 @@ struct FocusEngine {
     mutating func evaluate(_ session: Session?, now: TimeInterval, warningVisible: Bool) -> Verdict {
         guard let session, !isAway else { return .keep }
         guard let app = current, !session.isAllowed(app.id) else {
-            if let app = current {
-                lastAllowed = app.id
-                detourCounted = false
-                peekUntil = nil   // zurück in der Aufgabe: Auszeit ist vorbei
-            }
+            if let app = current { comeBack(to: app, now: now) }
             foreignSince = nil
             return .hide
         }
@@ -95,6 +106,24 @@ struct FocusEngine {
         let since = foreignSince ?? now
         foreignSince = since
         return now - since >= Self.gracePeriod && !warningVisible ? .warn : .keep
+    }
+
+    private mutating func comeBack(to app: AppRef, now: TimeInterval) {
+        lastAllowed = app.id
+        if detourCounted { homecoming = Homecoming(duringPeek: (peekUntil ?? 0) > now) }
+        detourCounted = false
+        peekUntil = nil   // zurück in der Aufgabe: Auszeit ist vorbei
+    }
+
+    /// Einmal je Abstecher, nach dem gewarnt wurde
+    mutating func takeHomecoming() -> Homecoming? {
+        defer { homecoming = nil }
+        return homecoming
+    }
+
+    /// Die App wurde freigegeben: das ist keine Rückkehr
+    mutating func cancelDetour() {
+        detourCounted = false
     }
 
     mutating func startPeek(now: TimeInterval) {
