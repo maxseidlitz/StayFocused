@@ -52,7 +52,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSWi
     }
 
     func popoverDidClose(_ notification: Notification) {
-        sfdbg("popoverDidClose active=\(NSApp.isActive) " + Thread.callStackSymbols.dropFirst(3).prefix(10).joined(separator: " / "))
+        sfdbg("popoverDidClose active=\(NSApp.isActive)")
         removeClickMonitor()
         popover.contentViewController = nil
         yieldFocus()
