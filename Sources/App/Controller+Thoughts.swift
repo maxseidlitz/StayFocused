@@ -36,5 +36,6 @@ extension Controller {
         capturePanel?.orderOut(nil)
         capturePanel = nil
         captureDraft = ""
+        yieldFocus()
     }
 }

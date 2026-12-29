@@ -49,6 +49,18 @@ final class Controller: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSWi
     func popoverDidClose(_ notification: Notification) {
         removeClickMonitor()
         popover.contentViewController = nil
+        yieldFocus()
+    }
+
+    // Während eines Tasks darf diese App nach Panel oder Parkfeld nicht aktiv bleiben:
+    // sonst gilt keine fremde App als vorne und die Warnung bliebe aus
+    func yieldFocus() {
+        DispatchQueue.main.async {
+            guard self.session != nil, self.capturePanel == nil, NSApp.isActive,
+                  !NSApp.windows.contains(where: { $0.isVisible && $0.styleMask.contains(.titled) })
+            else { return }
+            NSApp.hide(nil)
+        }
     }
 
     // Fokus an die vorherige App zurückgeben, außer es ist noch ein Fenster offen

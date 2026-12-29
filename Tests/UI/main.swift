@@ -104,6 +104,8 @@ check("park button", ui.click("Park a thought"))
 Input.type("call bank")
 Input.key(36)
 check("no stuck capture field", ui.find("What popped into your head") == nil)
+pause(1)
+check("focus returns after panel and capture", frontmost() == "Calculator")
 
 // 5. Nach zwei Minuten kommt die Warnung zurück
 pause(115)
