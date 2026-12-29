@@ -3,6 +3,7 @@
 set -euo pipefail
 log="$1"
 shots="$2"
+[ -f "$log" ] || exit 0   # Build fehlgeschlagen: Fehler stehen schon als Annotation da
 esc() { sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"}{print}'; }
 echo "::notice title=ui-results::$(grep -E '^(PASS|FAIL|accessibility|UI test)' "$log" | esc)"
 if grep -q '^FAIL' "$log"; then

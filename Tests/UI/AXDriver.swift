@@ -50,7 +50,7 @@ struct AXDriver {
         let end = Date().addingTimeInterval(seconds)
         repeat {
             if let found = find(text, role: role) { return found }
-            sleep(0.4)
+            pause(0.4)
         } while Date() < end
         return nil
     }
@@ -71,7 +71,7 @@ struct AXDriver {
     func click(_ text: String, role: String? = "AXButton", seconds: Double = 8) -> Bool {
         guard let element = wait(text, role: role, seconds: seconds), let rect = frame(element) else { return false }
         Input.click(CGPoint(x: rect.midX, y: rect.midY))
-        sleep(0.7)
+        pause(0.7)
         return true
     }
 
@@ -86,10 +86,10 @@ struct AXDriver {
 enum Input {
     static func click(_ point: CGPoint) {
         post(CGEvent(mouseEventSource: nil, mouseType: .mouseMoved, mouseCursorPosition: point, mouseButton: .left))
-        sleep(0.15)
+        pause(0.15)
         for type in [CGEventType.leftMouseDown, .leftMouseUp] {
             post(CGEvent(mouseEventSource: nil, mouseType: type, mouseCursorPosition: point, mouseButton: .left))
-            sleep(0.08)
+            pause(0.08)
         }
     }
 
@@ -101,9 +101,9 @@ enum Input {
                 event?.keyboardSetUnicodeString(stringLength: units.count, unicodeString: &units)
                 post(event)
             }
-            sleep(0.03)
+            pause(0.03)
         }
-        sleep(0.4)
+        pause(0.4)
     }
 
     static func key(_ code: CGKeyCode, flags: CGEventFlags = []) {
@@ -111,12 +111,12 @@ enum Input {
             let event = CGEvent(keyboardEventSource: nil, virtualKey: code, keyDown: down)
             event?.flags = flags
             post(event)
-            sleep(0.05)
+            pause(0.05)
         }
-        sleep(0.6)
+        pause(0.6)
     }
 
     private static func post(_ event: CGEvent?) { event?.post(tap: .cghidEventTap) }
 }
 
-func sleep(_ seconds: Double) { Thread.sleep(forTimeInterval: seconds) }
+func pause(_ seconds: Double) { Thread.pause(forTimeInterval: seconds) }

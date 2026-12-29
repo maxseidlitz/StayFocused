@@ -12,7 +12,7 @@ func check(_ name: String, _ ok: Bool) {
 }
 
 func shot(_ name: String) {
-    sleep(0.8)
+    pause(0.8)
     run("/usr/sbin/screencapture", ["-x", out.appendingPathComponent("\(name).png").path])
 }
 
@@ -28,7 +28,7 @@ func run(_ path: String, _ arguments: [String]) -> Int32 {
 
 func activate(_ name: String, wait: Double = 2) {
     run("/usr/bin/open", ["-a", name])
-    sleep(wait)
+    pause(wait)
 }
 
 func frontmost() -> String {
@@ -59,7 +59,7 @@ Input.type("Write essay")
 check("select TextEdit", ui.click("TextEdit"))
 shot("01-setup")
 check("start task", ui.click("Let’s go"))
-sleep(2)
+pause(2)
 shot("02-running")
 
 // 2. Warnung und "Zurück zur Aufgabe"
@@ -67,7 +67,7 @@ activate("Calculator", wait: 3)
 check("warning appears", ui.wait("Go back!") != nil)
 shot("03-warning")
 check("back button", ui.click("Back to my task"))
-sleep(2)
+pause(2)
 check("back returns to TextEdit", frontmost() == "TextEdit")
 check("warning gone", ui.find("Go back!") == nil)
 
@@ -78,7 +78,7 @@ check("breathing stage", ui.wait("Breathe") != nil)
 check("type next step", ui.click("Next step when", role: "AXTextField"))
 Input.type("finish intro")
 shot("04-pause")
-sleep(5)
+pause(5)
 check("take break", ui.click("2 minutes off"))
 check("warning hidden during break", ui.find("Go back!") == nil)
 check("menu bar shows break", ui.wait("☕") != nil)
@@ -92,7 +92,7 @@ Input.key(36)
 check("capture closes", ui.find("What popped into your head") == nil)
 
 // 5. Nach zwei Minuten kommt die Warnung zurück
-sleep(115)
+pause(115)
 check("warning returns after break", ui.wait("Go back!", seconds: 20) != nil)
 check("shows next step", ui.find("finish intro") != nil)
 shot("06-warning-again")
