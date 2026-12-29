@@ -53,6 +53,10 @@ Done. Look for the target icon ◎ at the top right of your menu bar.
 | :---: | :---: |
 | <img src="docs/screenshots/en/auswahl.png" width="340" alt="New task"> | <img src="docs/screenshots/en/laufend.png" width="340" alt="Running"> |
 
+| Quick look | Hop radar |
+| :---: | :---: |
+| <img src="docs/screenshots/en/pause.png" width="420" alt="Quick look"> | <img src="docs/screenshots/en/radar.png" width="300" alt="Hop radar"> |
+
 <img src="docs/screenshots/en/warnung.png" alt="Full-screen reminder" width="100%">
 <p align="center"><img src="docs/screenshots/en/historie.png" width="520" alt="History"></p>
 

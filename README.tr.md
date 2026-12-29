@@ -55,6 +55,10 @@ Uygulama Mac'inin dilini kullanır. Dili Ayarlar'dan (⚙) değiştirebilirsin.
 | :---: | :---: |
 | <img src="docs/screenshots/tr/auswahl.png" width="340" alt="Yeni görev"> | <img src="docs/screenshots/tr/laufend.png" width="340" alt="Çalışıyor"> |
 
+| Kısa mola | Zıplama radarı |
+| :---: | :---: |
+| <img src="docs/screenshots/tr/pause.png" width="420" alt="Kısa mola"> | <img src="docs/screenshots/tr/radar.png" width="300" alt="Zıplama radarı"> |
+
 <img src="docs/screenshots/tr/warnung.png" alt="Tam ekran uyarı" width="100%">
 <p align="center"><img src="docs/screenshots/tr/historie.png" width="520" alt="Geçmiş"></p>
 

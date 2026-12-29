@@ -55,6 +55,10 @@ Die App nutzt die Sprache deines Macs. Ändern kannst du sie in den Einstellunge
 | :---: | :---: |
 | <img src="docs/screenshots/de/auswahl.png" width="340" alt="Task anlegen"> | <img src="docs/screenshots/de/laufend.png" width="340" alt="Läuft"> |
 
+| Kurz raus | Spring-Radar |
+| :---: | :---: |
+| <img src="docs/screenshots/de/pause.png" width="420" alt="Kurz raus"> | <img src="docs/screenshots/de/radar.png" width="300" alt="Spring-Radar"> |
+
 <img src="docs/screenshots/de/warnung.png" alt="Vollbild-Hinweis" width="100%">
 <p align="center"><img src="docs/screenshots/de/historie.png" width="520" alt="Historie"></p>
 
