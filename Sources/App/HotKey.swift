@@ -1,4 +1,5 @@
-// Systemweites Tastenkürzel ⌃⌥Leertaste. Carbon-Hotkeys brauchen keine Bedienungshilfen-Berechtigung.
+// Systemweites Tastenkürzel ⌃⌥P (⌃⌥Leertaste wechselt in macOS die Eingabequelle).
+// Carbon-Hotkeys brauchen keine Bedienungshilfen-Berechtigung.
 import Carbon.HIToolbox
 
 final class HotKey {
@@ -15,8 +16,9 @@ final class HotKey {
             return noErr
         }, 1, &spec, Unmanaged.passUnretained(self).toOpaque(), &handler)
         let id = EventHotKeyID(signature: OSType(0x5346_4B53), id: 1)   // "SFKS"
-        RegisterEventHotKey(UInt32(kVK_Space), UInt32(controlKey | optionKey), id,
-                            GetApplicationEventTarget(), 0, &hotKey)
+        let status = RegisterEventHotKey(UInt32(kVK_ANSI_P), UInt32(controlKey | optionKey), id,
+                                         GetApplicationEventTarget(), 0, &hotKey)
+        if status != noErr { NSLog("Tastenkürzel nicht verfügbar: \(status)") }
     }
 
     deinit {

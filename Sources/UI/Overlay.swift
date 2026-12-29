@@ -27,9 +27,12 @@ final class Overlay {
         show(WarningCard(task: task, nextStep: nextStep, onBack: onBack, onPeek: onPeek), tint: .red, task: task)
     }
 
-    func showDone(task: String, summary: String, onNew: @escaping () -> Void) {
+    func showDone(headline: String,
+                  task: String,
+                  summary: String,
+                  onNew: @escaping () -> Void) {
         let card = OverlayCard(
-            headline: loc("Time’s up!", "Zeit um!", "Süre doldu!"),
+            headline: headline,
             task: task, note: summary, tint: .green,
             primary: loc("Done", "Fertig", "Tamam"), action: { [weak self] in self?.hide() },
             secondary: loc("New task", "Neuer Task", "Yeni görev"), secondaryAction: onNew)

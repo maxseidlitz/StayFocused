@@ -17,9 +17,11 @@ extension Controller {
         switched(to: NSWorkspace.shared.frontmostApplication)
     }
 
-    func stop() {
+    @discardableResult
+    func stop() -> Session? {
         accrue()
-        guard let s = session else { return }
+        guard var s = session else { return nil }
+        s.park(captureDraft)   // halb getippt ist auch geparkt
         history.save(s)
         session = nil
         timer?.invalidate()
@@ -31,6 +33,14 @@ extension Controller {
         hops.reset()
         overlay.hide()
         updateTitle()
+        return s
+    }
+
+    /// "Task beenden": mit geparkten Gedanken erscheint die Liste
+    func endTask() {
+        popover.performClose(nil)
+        guard let s = stop(), s.parked?.isEmpty == false else { return }
+        showSummary(s, headline: loc("Task ended", "Task beendet", "Görev bitti"))
     }
 
     func accrue() {
@@ -78,17 +88,20 @@ extension Controller {
         if engine.missedSwitch(frontmostID: front?.bundleIdentifier) { switched(to: front) }
         accrue()
         guard let s = session else { return }
-        if s.isFinished { return finish(s) }
+        if s.isFinished { return finish() }
         if engine.takeSaveDue(now: now) { history.save(s) }
         evaluate()
         updateTitle()
     }
 
-    private func finish(_ s: Session) {
-        let task = s.task, summary = doneSummary(s)
-        stop()
+    private func finish() {
+        guard let s = stop() else { return }
         NSSound(named: "Glass")?.play()
-        overlay.showDone(task: task, summary: summary, onNew: { [weak self] in
+        showSummary(s, headline: loc("Time’s up!", "Zeit um!", "Süre doldu!"))
+    }
+
+    private func showSummary(_ s: Session, headline: String) {
+        overlay.showDone(headline: headline, task: s.task, summary: doneSummary(s), onNew: { [weak self] in
             self?.overlay.hide()
             self?.showPanel()
         })

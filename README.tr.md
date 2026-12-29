@@ -38,7 +38,7 @@ Uygulama Mac'inin dilini kullanır. Dili Ayarlar'dan (⚙) değiştirebilirsin.
 ## Özellikler
 
 - ☕ **Kısa mola:** 5 saniye nefes, sıradaki adımını not et, sonra bilinçli 2 dakika serbest
-- 🅿️ **Düşünce park et:** `⌃⌥Boşluk` fikri kaydeder, liste görev bitince gelir
+- 🅿️ **Düşünce park et:** `⌃⌥P` fikri kaydeder, liste görev bitince gelir
 - 🐇 **Zıplama radarı:** görev yokken çok uygulama değiştirirsen nazik bir uyarı (kapatılabilir)
 - 🎯 Görev ve kalan süre menü çubuğunda, Dock simgesi yok
 - 🪟 Başlarken ve “Göreve dön”e tıklayınca izin verilmeyen tüm uygulamalar gizlenir

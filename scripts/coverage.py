@@ -4,6 +4,8 @@ import json
 import pathlib
 import sys
 
+MINIMUM = 90  # Prozent Zeilenabdeckung für Sources/Core
+
 
 def main(path):
     data = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
@@ -15,7 +17,10 @@ def main(path):
         covered += lines["covered"]
         total += lines["count"]
         print(f"{lines['percent']:6.1f} %  {pathlib.Path(entry['filename']).name}")
-    print(f"{100 * covered / max(total, 1):6.1f} %  Sources/Core gesamt")
+    percent = 100 * covered / max(total, 1)
+    print(f"{percent:6.1f} %  Sources/Core gesamt")
+    if percent < MINIMUM:
+        sys.exit(f"Abdeckung unter {MINIMUM} %")
 
 
 main(sys.argv[1])

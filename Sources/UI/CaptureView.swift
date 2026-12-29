@@ -2,6 +2,7 @@
 import SwiftUI
 
 struct CaptureView: View {
+    var onChange: (String) -> Void = { _ in }
     let onSubmit: (String) -> Void
     let onCancel: () -> Void
     @State private var text = ""
@@ -15,6 +16,7 @@ struct CaptureView: View {
                       text: $text)
                 .textFieldStyle(.plain).font(.title2).focused($focus)
                 .onSubmit { onSubmit(text) }
+                .onChange(of: text) { _, new in onChange(new) }
         }
         .padding(18)
         .frame(width: 460)

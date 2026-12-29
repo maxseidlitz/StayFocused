@@ -36,7 +36,7 @@ Done. Look for the target icon ◎ at the top right of your menu bar.
 ## Features
 
 - ☕ **Quick look:** a 5-second breather, your next step, then 2 minutes off on purpose
-- 🅿️ **Park a thought:** `⌃⌥Space` saves an idea; you get the list when the task ends
+- 🅿️ **Park a thought:** `⌃⌥P` saves an idea; you get the list when the task ends
 - 🐇 **Hop radar:** a gentle hint if you switch apps a lot without a task (can be turned off)
 - 🎯 Task and remaining time in the menu bar, no Dock icon
 - 🪟 All apps you didn’t allow are hidden when you start, and again when you click “Back to my task”

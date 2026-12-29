@@ -58,7 +58,7 @@ struct RunningView: View {
     private var parkButton: some View {
         let count = session.parked?.count ?? 0
         return Button { controller.showCapture() } label: {
-            Label(loc("Park a thought  ⌃⌥Space", "Gedanken parken  ⌃⌥Leertaste", "Düşünce park et  ⌃⌥Boşluk")
+            Label(loc("Park a thought  ⌃⌥P", "Gedanken parken  ⌃⌥P", "Düşünce park et  ⌃⌥P")
                   + (count > 0 ? " (\(count))" : ""), systemImage: "tray.and.arrow.down")
                 .frame(maxWidth: .infinity)
         }
@@ -74,7 +74,7 @@ struct RunningView: View {
                 Button(loc("Other app…", "Andere App…", "Başka uygulama…")) { controller.pickOther() }
             }
             Spacer()
-            Button(loc("End task", "Task beenden", "Görevi bitir")) { controller.stop() }
+            Button(loc("End task", "Task beenden", "Görevi bitir")) { controller.endTask() }
                 .buttonStyle(.glassProminent).tint(.red)
         }
         .buttonStyle(.glass)

@@ -20,8 +20,8 @@ tests() {
     run_swift swift test --enable-code-coverage || return 1
     local json
     json="$(run_swift swift test --show-codecov-path)" || return 0
-    command -v python3 >/dev/null && python3 scripts/coverage.py "${json/#\/src\//$ROOT/}"
-    return 0
+    command -v python3 >/dev/null || return 0
+    python3 scripts/coverage.py "${json/#\/src\//$ROOT/}"
 }
 
 step "Lint" lint

@@ -100,7 +100,6 @@ struct FocusEngine {
     mutating func startPeek(now: TimeInterval) {
         peekUntil = now + Self.peekDuration
         foreignSince = nil
-        detourCounted = false   // nach der Auszeit zählt ein neuer Abstecher
     }
 
     /// Restzeit der laufenden Auszeit

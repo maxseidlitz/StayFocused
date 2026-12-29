@@ -25,6 +25,13 @@ final class PeekTests: XCTestCase {
         XCTAssertEqual(evaluate(at: 131), .warn)
     }
 
+    func testBreakDoesNotCountAsSecondDetour() {
+        XCTAssertTrue(engine.takeNewDetour())
+        engine.startPeek(now: 10)
+        XCTAssertEqual(evaluate(at: 131), .keep)
+        XCTAssertFalse(engine.takeNewDetour())
+    }
+
     func testReturningToTaskEndsPeek() {
         engine.startPeek(now: 10)
         engine.activate(session.allowed.first)

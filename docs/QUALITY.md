@@ -50,3 +50,22 @@ Historie und Einstellungen. Ergebnis und Screenshot-Kennungen stehen als Annotat
 
 Der Klicktest ersetzt keinen Test mit echten Menschen: ob sich Pause, Hinweise und Schwellen gut
 anfühlen, sagt er nicht.
+
+## Health-Check je Funktion
+
+Stand 29.12.2026. „Klicktest“ = `Tests/UI` auf macOS, „Unit“ = `Tests/CoreTests`, „nur Code“ = gelesen,
+nicht ausgeführt.
+
+| Funktion | Geprüft durch | Offen |
+|---|---|---|
+| Task anlegen und starten | Klicktest, Unit | „Andere App wählen“ (Dateidialog) nur Code |
+| Andere Apps ausblenden, „Zurück zur Aufgabe“ | Klicktest, Unit | Vollbild-Apps ungetestet |
+| Vollbild-Warnung | Klicktest, Unit | mehrere Monitore nur Code |
+| App während des Tasks freigeben / entziehen | Unit | Oberfläche ungetestet |
+| Kurz raus | Klicktest, Unit | |
+| Gedanken parken (⌃⌥P) | Klicktest, Unit | andere Tastaturbelegungen ungetestet |
+| Task beenden, Zeit um, Zusammenfassung | Klicktest | |
+| Historie anzeigen | Klicktest, Unit | Löschen nur Unit |
+| Spring-Radar | Klicktest, Unit | Schwellenwert nicht mit Menschen geprüft |
+| Einstellungen: Sprache, Autostart, Radar-Schalter | Klicktest (nur Anzeige) | Umschalten nur Code |
+| Pause bei Schlaf und Sperre | Unit | echte Systemereignisse ungetestet |

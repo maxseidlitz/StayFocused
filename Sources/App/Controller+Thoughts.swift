@@ -10,7 +10,9 @@ extension Controller {
     func showCapture() {
         guard session != nil, let screen = NSScreen.main else { return }
         popover.performClose(nil)
-        let view = CaptureView(onSubmit: { [weak self] text in self?.park(text) },
+        if let capturePanel { return capturePanel.makeKeyAndOrderFront(nil) }   // nie zwei Felder
+        let view = CaptureView(onChange: { [weak self] text in self?.captureDraft = text },
+                               onSubmit: { [weak self] text in self?.park(text) },
                                onCancel: { [weak self] in self?.closeCapture() })
         let host = NSHostingView(rootView: view)
         let size = host.fittingSize
@@ -23,7 +25,7 @@ extension Controller {
     }
 
     func park(_ text: String) {
-        closeCapture()
+        closeCapture()   // leert auch den Entwurf
         guard var s = session else { return }
         s.park(text)
         session = s
@@ -33,5 +35,6 @@ extension Controller {
     func closeCapture() {
         capturePanel?.orderOut(nil)
         capturePanel = nil
+        captureDraft = ""
     }
 }

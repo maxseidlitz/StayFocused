@@ -35,8 +35,9 @@ nachkodiert. Die Zahlen zeigen Richtungen, keine Häufigkeiten in der Bevölkeru
   (Grüning et al. 2023, *PNAS* 120, „one sec“, Smartphone, nicht ADHS-spezifisch).
 - **Wenn-dann-Pläne:** Kinder mit ADHS hemmten Reaktionen damit so gut wie Kinder ohne ADHS
   (Gawrilow & Gollwitzer 2008, Laboraufgabe). Übertragung auf Erwachsene am Rechner ist eine Annahme.
-- **Starre Blocker werden abgeschaltet:** In einer Studie mit neurodivergenten Studierenden führte zu viel
-  Zwang dazu, das Werkzeug aufzugeben (ACM CHI 2026, nur über Suchzusammenfassung gelesen).
+- **Starre Blocker passen schlecht:** Neurodivergente Studierende beschrieben, dass starre Vorgaben mit
+  ihrem Arbeitsrhythmus kollidieren (ACM CHI 2026, nur über Suchzusammenfassungen gelesen; ob sie die
+  Werkzeuge deshalb aufgeben, ist damit nicht belegt).
 
 ## Entscheidung: drei Features
 
@@ -52,7 +53,7 @@ aktiv. Man notiert optional den nächsten Schritt, dann ist 2 Minuten Ruhe (Coun
 Danach kommt das Warnbild zurück und zeigt den notierten Schritt.
 
 ### Gedanken parken
-Tastenkürzel ⌃⌥Leertaste öffnet ein kleines Feld. Eintippen, Enter, weiterarbeiten. Die Liste erscheint am
+Tastenkürzel ⌃⌥P öffnet ein kleines Feld. Eintippen, Enter, weiterarbeiten. Die Liste erscheint am
 Ende des Tasks und in der Historie.
 
 ### Spring-Radar

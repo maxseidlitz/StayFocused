@@ -16,7 +16,8 @@ extension Controller {
     }
 
     func watchHopping(_ app: AppRef?) {
-        guard session == nil, radarEnabled, !engine.isAway, let app else { return }
+        // Bei offenem Panel nicht zählen, sonst verfiele der Hinweis samt Ruhezeit
+        guard session == nil, radarEnabled, !engine.isAway, !popover.isShown, let app else { return }
         if hops.record(app.id, now: now) { showNudge() }
     }
 
