@@ -24,6 +24,9 @@ struct Session: Codable, Identifiable {
     var distractions = 0
     var allowed: [AppRef]
     var usage: [AppUsage] = []
+    // Optional, damit ältere history.json-Dateien lesbar bleiben
+    var peeks: Int?
+    var nextStep: String?
 
     var remaining: TimeInterval { max(0, planned - elapsed) }
     var isFinished: Bool { remaining <= 0 }
@@ -34,6 +37,13 @@ struct Session: Codable, Identifiable {
     /// Gibt eine App frei bzw. entzieht die Freigabe.
     mutating func toggleAllowed(_ app: AppRef) {
         if isAllowed(app.id) { allowed.removeAll { $0.id == app.id } } else { allowed.append(app) }
+    }
+
+    /// Zählt eine bewusste Auszeit; ein leerer nächster Schritt überschreibt den alten nicht.
+    mutating func recordPeek(nextStep step: String) {
+        peeks = (peeks ?? 0) + 1
+        let trimmed = step.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !trimmed.isEmpty { nextStep = trimmed }
     }
 
     /// `app == nil`: neutrale Zeit (dieses Tool, Systemdialoge) zählt nur zur Laufzeit.

@@ -1,8 +1,8 @@
-// Karte in der Mitte des Hinweises
+// Karte in der Mitte des Hinweises ("Zeit um"); die Warnung steht in WarningCard
 import SwiftUI
 
 // Eigener Stil: System-Buttons wirken im nicht aktiven Panel ausgegraut
-private struct PillStyle: ButtonStyle {
+struct PillStyle: ButtonStyle {
     let fill: Color
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -31,9 +31,7 @@ struct OverlayCard: View {
             Text(note).font(.title3).foregroundStyle(.primary.opacity(0.7))
             buttons
         }
-        .padding(40)
-        .frame(width: 620)
-        .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 32))
+        .overlayCardFrame()
     }
 
     private var buttons: some View {
@@ -44,5 +42,13 @@ struct OverlayCard: View {
             Button(primary, action: action).buttonStyle(PillStyle(fill: tint))
         }
         .padding(.top, 8)
+    }
+}
+
+extension View {
+    func overlayCardFrame() -> some View {
+        padding(40)
+            .frame(width: 620)
+            .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 32))
     }
 }

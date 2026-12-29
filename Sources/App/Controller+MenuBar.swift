@@ -9,7 +9,8 @@ extension Controller {
         button.image = NSImage(systemSymbolName: symbol, accessibilityDescription: "StayFocused")
         if let s = session {
             button.font = .monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .medium)
-            button.title = menuTitle(task: s.task, remaining: s.remaining)
+            button.title = menuTitle(task: s.task, remaining: s.remaining,
+                                     peek: engine.peekRemaining(now: now))
         } else {
             button.title = ""
         }

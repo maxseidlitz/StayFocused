@@ -94,7 +94,7 @@ enum Screenshots {
             { capture("laufend", popover.contentViewController!.view.window!)
               popover.close()
               showBackdrop()
-              overlay.showWarning(task: task, onBack: {}) },
+              overlay.showWarning(task: task, nextStep: nil, onBack: {}, onPeek: { _ in }) },
             { capture("warnung", nil)
               print("scale:", NSScreen.main!.backingScaleFactor)
               overlay.hide()

@@ -16,9 +16,10 @@ func readable(_ t: TimeInterval) -> String {
 }
 
 /// Titel neben dem Menüleisten-Symbol; lange Namen werden gekürzt
-func menuTitle(task: String, remaining: TimeInterval) -> String {
+func menuTitle(task: String, remaining: TimeInterval, peek: TimeInterval? = nil) -> String {
     let name = task.count > 30 ? task.prefix(29) + "…" : Substring(task)
-    return " \(name) · \(clock(remaining))"
+    let base = " \(name) · \(clock(remaining))"
+    return peek.map { base + " · ☕ \(clock($0))" } ?? base
 }
 
 /// Zusammenfassung auf der "Zeit um"-Karte
@@ -34,5 +35,10 @@ func historySummary(_ s: Session) -> String {
                  "\(readable(s.elapsed)) von \(readable(s.planned))",
                  "\(readable(s.elapsed)) / \(readable(s.planned))")
     return "\(date) · \(of) · " + loc("Focus", "Fokus", "Odak") + " \(readable(s.focused)) · \(s.distractions)× "
-        + loc("distracted", "abgelenkt", "dağıldın")
+        + loc("distracted", "abgelenkt", "dağıldın") + peekSummary(s)
+}
+
+private func peekSummary(_ s: Session) -> String {
+    guard let peeks = s.peeks, peeks > 0 else { return "" }
+    return " · \(peeks)× " + loc("short break", "kurz raus", "kısa mola")
 }

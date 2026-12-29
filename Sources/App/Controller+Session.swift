@@ -90,6 +90,20 @@ extension Controller {
         guard let task = session?.task else { return }
         if engine.takeNewDetour() { session?.distractions += 1 }
         NSSound(named: "Funk")?.play()
-        overlay.showWarning(task: task, onBack: { [weak self] in self?.goBack() })
+        overlay.showWarning(task: task, nextStep: session?.nextStep,
+                            onBack: { [weak self] in self?.goBack() },
+                            onPeek: { [weak self] step in self?.peek(nextStep: step) })
+    }
+
+    /// "Kurz raus": Warnung für zwei Minuten aussetzen
+    func peek(nextStep: String) {
+        accrue()
+        guard var s = session else { return }
+        s.recordPeek(nextStep: nextStep)
+        session = s
+        history.save(s)
+        engine.startPeek(now: now)
+        overlay.hide()
+        updateTitle()
     }
 }

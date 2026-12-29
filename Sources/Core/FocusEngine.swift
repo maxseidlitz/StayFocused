@@ -16,6 +16,7 @@ enum Verdict: Equatable {
 struct FocusEngine {
     static let gracePeriod: TimeInterval = 0.8   // gegen Flackern beim schnellen ⌘-Tab
     static let saveInterval: TimeInterval = 10
+    static let peekDuration: TimeInterval = 120  // "Kurz raus": bewusste Auszeit
 
     private(set) var current: AppRef?       // vorderste App (nil = neutral)
     private(set) var lastAllowed: String?
@@ -25,6 +26,7 @@ struct FocusEngine {
     private var lastSave: TimeInterval = 0
     private var frontmostID: String?
     private var detourCounted = false
+    private var peekUntil: TimeInterval?
 
     var isAway: Bool { !awayReasons.isEmpty }
 
@@ -35,6 +37,7 @@ struct FocusEngine {
         foreignSince = nil
         lastAllowed = allowed.first?.id
         detourCounted = false
+        peekUntil = nil
     }
 
     /// Seit dem letzten Aufruf vergangene Zeit; nil, solange pausiert ist
@@ -77,13 +80,33 @@ struct FocusEngine {
             if let app = current {
                 lastAllowed = app.id
                 detourCounted = false
+                peekUntil = nil   // zurück in der Aufgabe: Auszeit ist vorbei
             }
             foreignSince = nil
             return .hide
         }
+        if let until = peekUntil {
+            if now < until {
+                foreignSince = nil
+                return .hide
+            }
+            peekUntil = nil
+        }
         let since = foreignSince ?? now
         foreignSince = since
         return now - since >= Self.gracePeriod && !warningVisible ? .warn : .keep
+    }
+
+    mutating func startPeek(now: TimeInterval) {
+        peekUntil = now + Self.peekDuration
+        foreignSince = nil
+        detourCounted = false   // nach der Auszeit zählt ein neuer Abstecher
+    }
+
+    /// Restzeit der laufenden Auszeit
+    func peekRemaining(now: TimeInterval) -> TimeInterval? {
+        guard let until = peekUntil, until > now else { return nil }
+        return until - now
     }
 
     /// true nur beim ersten Warnen eines Abstechers; erneutes Einblenden zählt nicht doppelt

@@ -7,6 +7,11 @@ private final class FirstClickHostingView<V: View>: NSHostingView<V> {
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 }
 
+// Randlose Panels nehmen sonst keine Tastatur an (Textfeld auf der Warnkarte)
+final class KeyPanel: NSPanel {
+    override var canBecomeKey: Bool { true }
+}
+
 final class Overlay {
     private var windows: [NSWindow] = []
     private var rebuild: (() -> Void)?
@@ -20,23 +25,20 @@ final class Overlay {
         ) { [weak self] _ in self?.rebuild?() }
     }
 
-    func showWarning(task: String, onBack: @escaping () -> Void) {
-        show(OverlayCard(
-            headline: loc("Go back!", "Geh zurück!", "Geri dön!"),
-            task: task,
-            note: loc("This app isn’t part of this task.", "Diese App gehört nicht zu diesem Task.",
-                      "Bu uygulama bu göreve ait değil."),
-            tint: .red,
-            primary: loc("Back to my task", "Zurück zur Aufgabe", "Göreve dön"),
-            action: onBack, secondary: nil, secondaryAction: {}))
+    func showWarning(task: String,
+                     nextStep: String?,
+                     onBack: @escaping () -> Void,
+                     onPeek: @escaping (String) -> Void) {
+        show(WarningCard(task: task, nextStep: nextStep, onBack: onBack, onPeek: onPeek), tint: .red, task: task)
     }
 
     func showDone(task: String, summary: String, onNew: @escaping () -> Void) {
-        show(OverlayCard(
+        let card = OverlayCard(
             headline: loc("Time’s up!", "Zeit um!", "Süre doldu!"),
             task: task, note: summary, tint: .green,
             primary: loc("Done", "Fertig", "Tamam"), action: { [weak self] in self?.hide() },
-            secondary: loc("New task", "Neuer Task", "Yeni görev"), secondaryAction: onNew))
+            secondary: loc("New task", "Neuer Task", "Yeni görev"), secondaryAction: onNew)
+        show(card, tint: .green, task: task)
     }
 
     func hide() {
@@ -45,23 +47,23 @@ final class Overlay {
         rebuild = nil
     }
 
-    private func show(_ card: OverlayCard) {
+    private func show(_ card: some View, tint: Color, task: String) {
         hide()
-        rebuild = { [weak self] in self?.show(card) }
+        rebuild = { [weak self] in self?.show(card, tint: tint, task: task) }
         for screen in NSScreen.screens {
-            windows += [backdropPanel(card, on: screen), cardPanel(card, on: screen)]
+            windows += [backdropPanel(tint: tint, task: task, on: screen), cardPanel(card, on: screen)]
         }
     }
 
-    private func backdropPanel(_ card: OverlayCard, on screen: NSScreen) -> NSPanel {
+    private func backdropPanel(tint: Color, task: String, on screen: NSScreen) -> NSPanel {
         let back = panel(screen.frame)
         back.ignoresMouseEvents = true
-        back.contentView = NSHostingView(rootView: OverlayBackdrop(tint: card.tint, task: card.task))
+        back.contentView = NSHostingView(rootView: OverlayBackdrop(tint: tint, task: task))
         back.orderFrontRegardless()
         return back
     }
 
-    private func cardPanel(_ card: OverlayCard, on screen: NSScreen) -> NSPanel {
+    private func cardPanel(_ card: some View, on screen: NSScreen) -> NSPanel {
         let host = FirstClickHostingView(rootView: card)
         let size = host.fittingSize
         let origin = NSPoint(x: screen.frame.midX - size.width / 2, y: screen.frame.midY - size.height / 2)
@@ -72,7 +74,7 @@ final class Overlay {
     }
 
     private func panel(_ frame: NSRect) -> NSPanel {
-        let p = NSPanel(contentRect: frame, styleMask: [.borderless, .nonactivatingPanel],
+        let p = KeyPanel(contentRect: frame, styleMask: [.borderless, .nonactivatingPanel],
                         backing: .buffered, defer: false)
         p.level = .statusBar   // über Vollbild-Apps, aber unter geöffneten Menüs
         p.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
