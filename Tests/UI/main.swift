@@ -221,8 +221,18 @@ check("thought saved exactly once", extended.components(separatedBy: "half typed
 // 14. Historie und Einstellungen
 activate("/Applications/StayFocused.app", wait: 3)
 check("panel reopens", ui.wait("What are you working on") != nil)
+shot("09a-panel")
+let button = ui.find("History", role: "AXButton")
+print("note history button \(button.flatMap(ui.frame).map { "\($0)" } ?? "none"), front \(frontmost())")
 check("open history", ui.click("History"))
-check("history lists task", ui.wait("Write essay") != nil)
+shot("09b-after-click")
+let listed = ui.wait("Write essay") != nil
+check("history lists task", listed)
+if !listed {
+    print("--- accessibility tree --- (history missing)\n\(ui.dump())")
+    activate("/Applications/StayFocused.app", wait: 3)
+    print("note retry click \(ui.click("History")), lists \(ui.wait("Write essay") != nil)")
+}
 shot("09-history")
 activate("/Applications/StayFocused.app", wait: 3)
 check("open settings", ui.click("Settings"))
