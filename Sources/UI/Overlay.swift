@@ -29,16 +29,10 @@ final class Overlay {
         show(card, tint: .red, task: task)
     }
 
-    func showDone(headline: String,
-                  task: String,
-                  summary: String,
-                  onNew: @escaping () -> Void) {
-        let card = OverlayCard(
-            headline: headline,
-            task: task, note: summary, tint: .green,
-            primary: loc("Done", "Fertig", "Tamam"), action: { [weak self] in self?.hide() },
-            secondary: loc("New task", "Neuer Task", "Yeni görev"), secondaryAction: onNew)
-        show(card, tint: .green, task: task)
+    func showDone(_ text: DoneText, onExtend: (() -> Void)?, onNew: @escaping () -> Void) {
+        let card = OverlayCard(text: text, onExtend: onExtend, onNew: onNew,
+                               onDone: { [weak self] in self?.hide() })
+        show(card, tint: .green, task: text.task)
     }
 
     func hide() {

@@ -2,13 +2,29 @@
 import AppKit
 
 extension Controller {
+    static let extensionSeconds: TimeInterval = 600
+
     func start(task: String, minutes: Int, apps: [AppRef]) {
         stop()
+        engine.begin(allowed: apps, now: now)
+        run(Session(task: task, planned: Double(minutes * 60), allowed: apps))
+    }
+
+    /// "+10 min" auf der "Zeit um"-Karte
+    func extend(_ finished: Session) {
+        guard session == nil else { return }
+        var longer = finished
+        longer.extend(by: Self.extensionSeconds)
+        engine.resume(allowed: longer.allowed, now: now)
+        run(longer)
+        history.save(longer)
+    }
+
+    private func run(_ next: Session) {
         overlay.hide()
         popover.performClose(nil)
         closeCorner()
-        session = Session(task: task, planned: Double(minutes * 60), allowed: apps)
-        engine.begin(allowed: apps, now: now)
+        session = next
         activity = ProcessInfo.processInfo.beginActivity(options: .userInitiatedAllowingIdleSystemSleep,
                                                          reason: "Task running")
         startTimer()
@@ -102,11 +118,13 @@ extension Controller {
     private func finish() {
         guard let s = stop() else { return }
         NSSound(named: "Glass")?.play()
-        showSummary(s, headline: loc("Time’s up!", "Zeit um!", "Süre doldu!"))
+        showSummary(s, headline: loc("Time’s up!", "Zeit um!", "Süre doldu!"),
+                    onExtend: { [weak self] in self?.extend(s) })
     }
 
-    private func showSummary(_ s: Session, headline: String) {
-        overlay.showDone(headline: headline, task: s.task, summary: doneSummary(s), onNew: { [weak self] in
+    private func showSummary(_ s: Session, headline: String, onExtend: (() -> Void)? = nil) {
+        let text = DoneText(headline: headline, task: s.task, summary: doneSummary(s))
+        overlay.showDone(text, onExtend: onExtend, onNew: { [weak self] in
             self?.overlay.hide()
             self?.showPanel()
         })

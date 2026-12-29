@@ -40,6 +40,11 @@ struct Session: Codable, Identifiable {
         if isAllowed(app.id) { allowed.removeAll { $0.id == app.id } } else { allowed.append(app) }
     }
 
+    /// "+10 min": dieselbe Sitzung geht weiter
+    mutating func extend(by seconds: TimeInterval) {
+        planned += seconds
+    }
+
     /// Zählt eine bewusste Auszeit; ein leerer nächster Schritt überschreibt den alten nicht.
     mutating func recordPeek(nextStep step: String) {
         peeks = (peeks ?? 0) + 1

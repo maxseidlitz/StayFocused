@@ -49,6 +49,13 @@ struct FocusEngine {
         homecoming = nil
     }
 
+    /// Sitzung geht nach "Zeit um" weiter; die zuletzt genutzte App bleibt das Ziel
+    mutating func resume(allowed: [AppRef], now: TimeInterval) {
+        let previous = lastAllowed
+        begin(allowed: allowed, now: now)
+        lastAllowed = previous ?? lastAllowed
+    }
+
     /// Seit dem letzten Aufruf vergangene Zeit; nil, solange pausiert ist
     mutating func takeElapsed(now: TimeInterval) -> TimeInterval? {
         defer { lastTick = now }

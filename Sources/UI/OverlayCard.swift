@@ -20,22 +20,27 @@ struct PillStyle: ButtonStyle {
     }
 }
 
+/// Was auf der Abschlusskarte steht
+struct DoneText {
+    let headline: String
+    let task: String
+    let summary: String
+}
+
 struct OverlayCard: View {
-    let headline: String, task: String, note: String
-    let tint: Color
-    let primary: String
-    let action: () -> Void
-    let secondary: String?
-    let secondaryAction: () -> Void
+    let text: DoneText
+    let onExtend: (() -> Void)?   // nur wenn die Zeit abgelaufen ist
+    let onNew: () -> Void
+    let onDone: () -> Void
 
     var body: some View {
         VStack(spacing: 16) {
-            Text(headline).font(.system(size: 64, weight: .black)).foregroundStyle(tint)
-            Text(loc("Focus on: ", "Kümmere dich um: ", "Odaklan: ") + task)
+            Text(text.headline).font(.system(size: 64, weight: .black)).foregroundStyle(.green)
+            Text(text.task)
                 .font(.system(size: 28, weight: .semibold))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(note).font(.title3).foregroundStyle(.primary.opacity(0.7))
+            Text(text.summary).font(.title3).foregroundStyle(.primary.opacity(0.7))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
             buttons
@@ -45,10 +50,11 @@ struct OverlayCard: View {
 
     private var buttons: some View {
         HStack(spacing: 12) {
-            if let secondary {
-                Button(secondary, action: secondaryAction).buttonStyle(PillStyle.quiet)
+            if let onExtend {
+                Button(loc("+10 min", "+10 Min.", "+10 dk"), action: onExtend).buttonStyle(PillStyle.quiet)
             }
-            Button(primary, action: action).buttonStyle(PillStyle(fill: tint))
+            Button(loc("New task", "Neuer Task", "Yeni görev"), action: onNew).buttonStyle(PillStyle.quiet)
+            Button(loc("Done", "Fertig", "Tamam"), action: onDone).buttonStyle(PillStyle(fill: .green))
         }
         .padding(.top, 8)
     }
