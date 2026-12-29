@@ -9,7 +9,7 @@ struct WarningCard: View {
     let onBack: () -> Void
     let onPeek: (String) -> Void
 
-    @State private var breathing = false
+    @State var breathing = false   // Screenshots starten direkt in der Atempause
     @State private var secondsLeft = WarningCard.breathSeconds
     @State private var step = ""
     private let tick = Timer.publish(every: 1, on: .main, in: .common).autoconnect()

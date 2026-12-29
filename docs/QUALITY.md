@@ -37,3 +37,16 @@ SwiftLint wird in fester Version nach `.build/tools` geladen (oder `SWIFTLINT=/p
 
 `build.yml` führt `check.sh` auf Ubuntu aus. Der macOS-Job testet, prüft die Typen des Screenshot-Werkzeugs
 und baut die DMG. Nur dort werden AppKit und SwiftUI übersetzt.
+
+## Klicktest (Tests/UI)
+
+Der CI-Job `ui` baut die App, installiert sie auf einem macOS-Runner und bedient sie wie ein Mensch:
+Elemente werden über die Bedienungshilfen gefunden, geklickt und getippt wird mit echten Maus- und
+Tastaturereignissen. Geprüft werden Anlegen und Starten, Warnung und Rückkehr, „Kurz raus“ inklusive
+Ablauf nach zwei Minuten, „Gedanken parken“, Task beenden, gespeicherte Historie, „Spring-Radar“,
+Historie und Einstellungen. Ergebnis und Screenshot-Kennungen stehen als Annotationen am Lauf
+(`ui-results`, `ui-shots`); ein Screenshot wird mit
+`gh api repos/<owner>/<repo>/git/blobs/<sha> --jq .content | base64 -d > bild.jpg` geholt.
+
+Der Klicktest ersetzt keinen Test mit echten Menschen: ob sich Pause, Hinweise und Schwellen gut
+anfühlen, sagt er nicht.
