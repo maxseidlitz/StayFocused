@@ -37,25 +37,63 @@ h2{font-size:clamp(28px,4.4vw,44px);letter-spacing:-.025em;text-align:center;lin
 .sub{text-align:center;color:var(--dim);margin:12px auto 40px;max-width:560px}
 section{padding:72px 0}
 
-/* Interactive demo */
-.mac{position:relative;border-radius:22px;overflow:hidden;border:1px solid var(--line);aspect-ratio:16/10;background:linear-gradient(35deg,#171040,#2b1d70 45%,#3579c9);box-shadow:0 40px 100px rgba(0,0,0,.55);container-type:inline-size;font-size:1.55cqw}
-.bar{display:flex;justify-content:flex-end;align-items:center;gap:1.4em;height:2.6em;padding:0 1.2em;background:rgba(0,0,0,.34);font-variant-numeric:tabular-nums;font-weight:600}
-.win{position:absolute;left:16%;right:16%;top:13%;bottom:26%;border-radius:1em;background:#f7f6fb;color:#222;overflow:hidden;box-shadow:0 1.5em 4em rgba(0,0,0,.4)}
-.win b{display:block;padding:.7em 1em;background:#e9e7f1;text-align:center;font-size:.95em}
-.win .body{padding:2em 2.4em}
-.win .body i{display:block;height:.8em;border-radius:1em;background:#d8d5e6;margin-bottom:1em}
-.dock{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);display:flex;gap:1em;padding:.8em 1em;border-radius:1.6em;background:rgba(255,255,255,.18);border:1px solid var(--line);z-index:6}
-.dock button{width:4.6em;height:4.6em;border-radius:1.1em;border:0;cursor:pointer;font:inherit;background:#fff;position:relative;transition:transform .15s}
-.dock button span{font-size:2.5em;line-height:1}
-.dock button:hover{transform:translateY(-.5em) scale(1.08)}
-.dock button.ok::after{content:"✓";position:absolute;right:-.4em;top:-.4em;width:1.6em;height:1.6em;border-radius:50%;background:var(--green);color:#fff;font-size:.9em;line-height:1.6em;font-weight:800}
-.alarm{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);box-shadow:inset 0 0 0 .8em var(--red);opacity:0;visibility:hidden;transition:opacity .18s,visibility .18s}
+/* Interactive demo: ein kleiner Mac-Schreibtisch. Alle Maße in em, die Schrift folgt der Breite der Demo (cqw). */
+.mac-frame{container-type:inline-size;padding:10px;border-radius:24px;background:#08080c;border:1px solid rgba(255,255,255,.2);box-shadow:0 40px 100px rgba(0,0,0,.55)}
+.mac{position:relative;border-radius:15px;overflow:hidden;aspect-ratio:16/10;font-size:clamp(9px,1.45cqw,15px);line-height:1.4;user-select:none;-webkit-user-select:none;
+  background:radial-gradient(120% 70% at 15% 105%,#ff8a5b 0,#d4508f 26%,transparent 56%),radial-gradient(100% 90% at 95% 85%,#3aa7ff 0,#2b5fd0 32%,transparent 66%),radial-gradient(90% 70% at 40% 0,#4a2f9e 0,transparent 70%),#171040}
+.bar{display:flex;align-items:center;gap:1.25em;height:2.3em;padding:0 1.1em;background:rgba(20,14,48,.45);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#fff;white-space:nowrap}
+.bar .apple{display:none}
+.mac.is-apple .bar .apple{display:inline}
+.bar .menu{opacity:.92}
+.bar .right{margin-left:auto;display:flex;align-items:center;gap:1.1em;font-variant-numeric:tabular-nums}
+.bar .task{font-weight:600}
+.bar svg{width:1.25em;height:1.25em;display:block}
+.battery{width:1.9em;height:.95em;border:1px solid rgba(255,255,255,.75);border-radius:.25em;padding:1px}
+.battery i{display:block;width:72%;height:100%;background:#fff;border-radius:.12em}
+.win{position:absolute;left:14%;right:14%;top:11%;bottom:21%;display:flex;flex-direction:column;border-radius:1em;background:#fbfaff;color:#26232f;overflow:hidden;box-shadow:0 1.8em 4em rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.18)}
+.titlebar{display:flex;align-items:center;gap:.55em;padding:.65em .9em;background:#eceaf3;border-bottom:1px solid #dbd8e6}
+.titlebar u{width:.85em;height:.85em;border-radius:50%;background:#ff5f57}
+.titlebar u:nth-child(2){background:#febc2e}
+.titlebar u:nth-child(3){background:#28c840}
+.titlebar b{flex:1;text-align:center;margin-right:3.9em;font-size:.95em}
+.view{flex:1;min-height:0;display:none}
+.win[data-kind=editor] .editor,.win[data-kind=pdf] .pdf,.win[data-kind=chat] .chat,.win[data-kind=video] .video,.win[data-kind=games] .games{display:flex}
+.view i{display:block;height:.7em;border-radius:1em;background:#dcd9e8;margin-bottom:.85em}
+.editor aside{width:24%;padding:1em .9em;background:#f1eff8;border-right:1px solid #e1dfea}
+.editor article{flex:1;padding:1.2em 1.8em}
+.editor h4{font-size:1.25em;margin-bottom:.8em}
+.pdf{justify-content:center;background:#8d8a99;padding-top:1.2em}
+.pdf article{width:56%;background:#fff;padding:1.6em;box-shadow:0 .4em 1.2em rgba(0,0,0,.3)}
+.chat{flex-direction:column;justify-content:flex-end;gap:.6em;padding:1.2em}
+.chat i{height:2em;width:44%;margin:0;background:#e6e4ee}
+.chat i:nth-child(even){align-self:flex-end;background:#3d8bff}
+.video{align-items:center;justify-content:center;background:#111}
+.video span{display:grid;place-items:center;width:4.5em;height:4.5em;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;font-size:1.2em}
+.games{flex-wrap:wrap;gap:4%;padding:1.2em 4%;align-content:center;justify-content:center;background:#1b1730}
+.games i{width:21%;height:5em;margin:0 0 4%;border-radius:.8em;background:linear-gradient(135deg,#ff6b5c,#c08bff)}
+.games i:nth-child(even){background:linear-gradient(135deg,#3d8bff,#5cbf45)}
+.dock{position:absolute;left:50%;bottom:.7em;transform:translateX(-50%);display:flex;align-items:center;gap:.6em;padding:.5em .6em .8em;border-radius:1.4em;background:rgba(255,255,255,.22);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.25);box-shadow:0 1em 2.5em rgba(0,0,0,.3);z-index:6}
+.icon{flex:none;display:grid;place-items:center;width:3.4em;height:3.4em;border:0;border-radius:.85em;position:relative;font:inherit;background:linear-gradient(#fdfdff,#d9d7e6);box-shadow:0 .3em .7em rgba(0,0,0,.28)}
+.icon span{font-size:1.85em;line-height:1}
+button.icon{cursor:pointer;transition:transform .15s}
+button.icon:hover{transform:translateY(-.55em) scale(1.12)}
+.icon.finder{background:linear-gradient(#6fd0ff,#1c7cf2)}
+.icon[data-app*=Chat]{background:linear-gradient(#7df07a,#1fb84a)}
+.icon[data-app*=Video]{background:linear-gradient(#4a4a55,#17171c)}
+.icon[data-app*=Games]{background:linear-gradient(#b28bff,#5b3ad6)}
+.icon.ok::after{content:"✓";position:absolute;right:-.3em;top:-.3em;width:1.45em;height:1.45em;border-radius:50%;background:var(--green);color:#fff;font-size:.85em;line-height:1.45em;text-align:center;font-weight:800}
+.icon.open::before{content:"";position:absolute;bottom:-.55em;left:50%;width:.3em;height:.3em;margin-left:-.15em;border-radius:50%;background:#fff}
+.dock hr{width:1px;height:2.8em;border:0;background:rgba(255,255,255,.4)}
+
+/* Warnbild wie in der App: roter Rahmen, Task groß im Hintergrund, Karte in der Mitte */
+.alarm{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:4.6em 1em 6.2em;background:rgba(14,8,28,.72);box-shadow:inset 0 0 0 .55em var(--red);opacity:0;visibility:hidden;transition:opacity .18s,visibility .18s}
 .alarm.on{opacity:1;visibility:visible}
-.alarm div{background:rgba(28,26,34,.95);border:1px solid var(--line);border-radius:2em;padding:2em 3em;text-align:center;transform:scale(.9);transition:transform .25s cubic-bezier(.2,1.6,.4,1)}
-.alarm.on div{transform:none}
-.alarm strong{display:block;font-size:4em;color:var(--red);line-height:1.15;font-weight:900}
-.alarm p{font-size:1.6em;margin:.3em 0 1em;font-weight:600}
-.alarm button{font:inherit;font-size:1.2em;font-weight:700;color:#fff;background:var(--red);border:0;border-radius:99px;padding:.6em 1.6em;cursor:pointer}
+.watermark{font-size:1.6em;font-weight:800;text-transform:uppercase;text-align:center;line-height:1.2;color:rgba(255,255,255,.85)}
+.sheet{width:min(30em,100%);background:rgba(28,26,34,.97);border:1px solid var(--line);border-radius:1.5em;padding:1.3em 1.5em;text-align:center;box-shadow:0 1.5em 4em rgba(0,0,0,.45);transform:scale(.92);transition:transform .25s cubic-bezier(.2,1.6,.4,1)}
+.alarm.on .sheet{transform:none}
+.alarm strong{display:block;font-size:2.5em;color:var(--red);line-height:1.15;font-weight:900}
+.alarm p{font-size:1.15em;margin:.35em 0 .9em;font-weight:600}
+.alarm button{font:inherit;font-weight:700;color:#fff;background:var(--red);border:0;border-radius:99px;padding:.5em 1.3em;cursor:pointer}
 .hint{text-align:center;color:var(--dim);margin-top:18px;font-size:15px}
 
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px}
@@ -75,7 +113,7 @@ ol li::before{content:counter(s);flex:0 0 34px;height:34px;border-radius:50%;bac
 .note{max-width:720px;margin:20px auto 0;color:var(--dim);font-size:15px;border-left:3px solid var(--coral);padding-left:16px}
 .center{text-align:center}
 footer{border-top:1px solid var(--line);padding:34px 0;color:var(--dim);font-size:14px;text-align:center}
-.alarm .row{display:flex;gap:.8em;justify-content:center;flex-wrap:wrap}
+.alarm .row{display:flex;gap:.6em;justify-content:center;flex-wrap:wrap}
 .alarm button.ghost{background:rgba(255,255,255,.16)}
 .alarm button:disabled{opacity:.45;cursor:default}
 .alarm [hidden]{display:none}
@@ -91,7 +129,7 @@ kbd{font:inherit;font-size:.9em;background:rgba(255,255,255,.12);border:1px soli
 .src{font-size:13px;margin-top:10px}
 .reveal{opacity:0;transform:translateY(28px);transition:opacity .7s,transform .7s}
 .reveal.in{opacity:1;transform:none}
-@media(max-width:700px){.gh{display:none}.mac{aspect-ratio:4/5;font-size:2.9cqw}.win{left:6%;right:6%}.stage{height:480px}header{padding-top:52px}}
+@media(max-width:700px){.gh{display:none}.mac{aspect-ratio:4/5;font-size:clamp(8px,2.9cqw,13px)}.win{left:5%;right:5%}.bar{gap:.8em}.bar .menu,.bar .date,.bar .sys,.icon.finder,.dock hr,.icon.trash{display:none}.editor aside{display:none}.stage{height:480px}header{padding-top:52px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}}
 </style>
 <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
@@ -114,10 +152,28 @@ kbd{font:inherit;font-size:.9em;background:rgba(255,255,255,.12);border:1px soli
 </header>
 
 <div class="wrap reveal">
-  <div class="mac">
-    <div class="bar"><span>◎ <span data-i="task">Study chapter 3</span> · <span id="clock">25:00</span></span></div>
-    <div class="win"><b id="title"></b><div class="body"><i style="width:55%"></i><i></i><i style="width:92%"></i><i style="width:74%"></i><i></i><i style="width:40%"></i></div></div>
-    <div class="alarm" id="alarm" role="alert"><div>
+  <div class="mac-frame"><div class="mac">
+    <div class="bar">
+      <span class="apple" aria-hidden="true">&#63743;</span><b id="appname">Editor</b>
+      <span class="menu" data-i="mn1">File</span><span class="menu" data-i="mn2">Edit</span><span class="menu" data-i="mn3">View</span><span class="menu" data-i="mn4">Window</span><span class="menu" data-i="mn5">Help</span>
+      <span class="right">
+        <span class="task">◎ <span data-i="task">Study chapter 3</span> · <span id="clock">25:00</span></span>
+        <svg class="sys" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 9.5a13 13 0 0 1 18 0M6.5 13.5a8 8 0 0 1 11 0M10 17.3a3 3 0 0 1 4 0"/></svg>
+        <span class="sys battery" aria-hidden="true"><i></i></span>
+        <span class="date" id="date"></span>
+      </span>
+    </div>
+    <div class="win" id="win" data-kind="editor">
+      <div class="titlebar"><u></u><u></u><u></u><b id="title"></b></div>
+      <div class="view editor"><aside><i style="width:80%"></i><i style="width:60%"></i><i style="width:72%"></i><i style="width:50%"></i></aside><article><h4 data-i="task">Study chapter 3</h4><i style="width:55%"></i><i></i><i style="width:92%"></i><i style="width:74%"></i><i></i><i style="width:40%"></i></article></div>
+      <div class="view pdf"><article><i style="width:60%"></i><i></i><i></i><i style="width:85%"></i><i></i><i style="width:45%"></i></article></div>
+      <div class="view chat"><i></i><i></i><i></i><i></i></div>
+      <div class="view video"><span>▶</span></div>
+      <div class="view games"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="alarm" id="alarm" role="alert">
+      <span class="watermark" data-i="task">Study chapter 3</span>
+      <div class="sheet">
       <div id="stage1">
         <strong data-i="goback">Go back!</strong>
         <p><span data-i="focuson">Focus on:</span> <span data-i="task">Study chapter 3</span></p>
@@ -127,15 +183,20 @@ kbd{font:inherit;font-size:.9em;background:rgba(255,255,255,.12);border:1px soli
         <p data-i="breathe">Breathe. Do you really need this now?</p>
         <div class="row"><button id="stay" data-i="stay">Stay on task</button><button class="ghost" id="off" disabled><span data-i="offbtn">2 minutes off</span> <span id="count"></span></button></div>
       </div>
-    </div></div>
-    <div class="dock">
-      <button class="ok" data-app="📝 Editor" aria-label="Editor"><span>📝</span></button>
-      <button class="ok" data-app="📄 PDF" aria-label="PDF"><span>📄</span></button>
-      <button data-app="💬 Chat" aria-label="Chat"><span>💬</span></button>
-      <button data-app="🎬 Video" aria-label="Video"><span>🎬</span></button>
-      <button data-app="🎮 Games" aria-label="Games"><span>🎮</span></button>
     </div>
-  </div>
+      <span class="watermark" data-i="task">Study chapter 3</span>
+    </div>
+    <div class="dock">
+      <span class="icon finder open" aria-hidden="true"><span>🙂</span></span>
+      <button class="icon ok open" data-app="📝 Editor" data-kind="editor" aria-label="Editor"><span>📝</span></button>
+      <button class="icon ok open" data-app="📄 PDF" data-kind="pdf" aria-label="PDF"><span>📄</span></button>
+      <button class="icon" data-app="💬 Chat" data-kind="chat" aria-label="Chat"><span>💬</span></button>
+      <button class="icon" data-app="🎬 Video" data-kind="video" aria-label="Video"><span>🎬</span></button>
+      <button class="icon" data-app="🎮 Games" data-kind="games" aria-label="Games"><span>🎮</span></button>
+      <hr>
+      <span class="icon trash" aria-hidden="true"><span>🗑️</span></span>
+    </div>
+  </div></div>
   <p class="hint" data-i="hint">👆 Try it: click an app in the dock that has no green check.</p>
 </div>
 
@@ -228,8 +289,8 @@ kbd{font:inherit;font-size:.9em;background:rgba(255,255,255,.12);border:1px soli
 
 <script>
 const T = {
-de:{n6:'Der Timer zeigt, wie oft du zurückgefunden hast, nicht wie oft du weg warst. Abdriften passiert. Zurückkommen ist die Kunst.',n6h:'Zurückkommen zählt',n6t:'„Mist, schon wieder abgedriftet.“',n5:'Zeit um, aber du bist gerade drin? Ein Klick, und derselbe Task läuft weiter.',n5h:'+10 Minuten',n5t:'„Ich bin so nah dran!“',n4:'Entsperrst du deinen Mac nach fünf Minuten oder länger, zeigt eine kleine Karte Task und nächsten Schritt. Ohne Ton, nach kurzem wieder weg.',n4h:'Dein Weg zurück',n4t:'„Moment, wo war ich?“',t5:'Kurz raus',t6:'Gedanke parken',t7:'Spring-Radar',h1:'Jetzt eine Sache.<br><em>Der Rest kann warten.</em>',lead:'Eine kleine Mac-App für die Menüleiste, für Köpfe, die von A nach B nach C springen. Schweifst du ab, holt dich dein Bildschirm zurück. Musst du wirklich kurz was nachsehen? Geht, aber bewusst.',quick:'Kurz raus…',breathe:'Atme kurz. Brauchst du das jetzt wirklich?',stay:'Doch dranbleiben',offbtn:'2 Minuten raus',w_h:'Du kennst den Moment.',w_sub:'„Ich schau nur kurz.“',w1:'Erst eine Nachricht, dann ein Tab, dann ein Video. Zwanzig Minuten später weißt du nicht mehr, wofür du dich hingesetzt hast. <b>Das ist keine Charakterschwäche.</b> Das kennen viele, auch viele mit ADHS.',w2:'Die meisten Blocker antworten mit einer abgeschlossenen Tür. Wir finden, das geht am Punkt vorbei: Manchmal brauchst du die andere App wirklich. Und eine Sperre, die nervt, wird abgeschaltet.',w3:'Also haben wir das Gegenteil einer Sperre gebaut: <b>jemanden, der dir auf die Schulter tippt.</b> Er merkt es, fragt nach und lässt dich entscheiden.',m_h:'Mission',m:'Aus jedem ungeplanten Wechsel eine bewusste Entscheidung machen.',v_h:'Vision',v:'Ein Computer, der dir hilft, Dinge fertig zu bekommen, ohne dich zu überwachen oder einzusperren.',n_h:'Neu: raus aus der Schleife und wieder rein in die Aufgabe',n_sub:'Für die Momente, in denen der Fokus reißt, und die direkt danach.',n1t:'„Ich schau nur kurz …“',n1h:'Kurz raus',n1:'5 Sekunden durchatmen, nächsten Schritt notieren, dann 2 Minuten frei. Kommst du zurück, liegt deine Notiz schon da.',n2t:'„Ach, ich muss noch …“',n2h:'Gedanken parken',n2:'<kbd>⌃⌥P</kbd> drücken, eintippen, Enter. Der Einfall ist sicher, du bleibst, wo du bist. Die Liste bekommst du am Ende des Tasks.',n3t:'„Wo fang ich überhaupt an?“',n3h:'Spring-Radar',n3:'Kein Task, aber du springst wild zwischen Apps? Ein kleiner, freundlicher Hinweis fragt, ob du dir eine Sache aussuchen magst. Nie im Vollbild, jederzeit abschaltbar.',r_h:'Warum es so gebaut ist',r_sub:'Forschung, an der wir uns orientiert haben. Keine davon hat StayFocused selbst getestet.',r1h:'Eine kleine Pause hilft',r1:'Ein kurzer Stopp-Bildschirm brachte Menschen dazu, ablenkende Handy-Apps seltener zu öffnen.',r2h:'Notier, wo du warst',r2:'Ein kurzer Plan vor dem Wechsel lässt weniger vom Kopf an der unfertigen Aufgabe hängen.',r3h:'Viele kennen das schlechte Gewissen',r3:'Schuld und Selbstvorwürfe kamen in mehr als der Hälfte von 5.379 Reddit-Beiträgen über ADHS und Zeit vor. Manche zählen schon das Zurückkommen als Erfolg.',r_note:'StayFocused ist ein Fokus-Werkzeug, kein Medizinprodukt. Es diagnostiziert und behandelt kein ADHS.',dl:'Für Mac herunterladen',fine:'Kostenlos · Open Source · macOS 26 (Tahoe) oder neuer',task:'Kapitel 3 lernen',goback:'Geh zurück!',focuson:'Kümmere dich um:',backbtn:'Zurück zur Aufgabe',hint:'👆 Probier’s aus: Klick im Dock auf eine App ohne grünen Haken.',f_h:'Kleine App. Klares Signal.',f_sub:'Sie sperrt nichts. Kurz nachsehen geht weiterhin, du merkst es nur.',f1h:'Immer im Blick',f1:'Task und Restzeit stehen in der Menüleiste.',f2h:'Sauberer Start',f2:'Beim Start werden alle nicht erlaubten Apps ausgeblendet.',f3h:'Nicht zu übersehen',f3:'Vollbild-Hinweis auf allen Bildschirmen. Schwer zu übersehen.',f4h:'Ehrliche Historie',f4:'Zeit pro App, getrennt nach Fokus und Ablenkung, plus deine Rückkehrer.',f5h:'Bleibt auf deinem Mac',f5:'Kein Netzwerk, kein Konto, kein Tracking. Keine Bildschirmaufnahme- oder Bedienungshilfen-Berechtigung.',f6h:'Drei Sprachen',f6:'Englisch, Deutsch und Türkisch, passend zu deinem Mac.',s_h:'So sieht’s aus',s_sub:'Echte Screenshots der App, mit Beispieldaten.',t1:'Task anlegen',t2:'Läuft',t3:'Hinweis',t4:'Historie',i_h:'In einer Minute installiert',i_sub:'Ganz ohne Terminal.',i1:'<a href="https://github.com/maxseidlitz/StayFocused/releases/latest/download/StayFocused.dmg">StayFocused.dmg herunterladen</a> und öffnen.',i2:'<b>StayFocused</b> auf <b>Programme</b> (Applications) ziehen.',i3:'Aus Programme öffnen. macOS meldet, dass es die App nicht überprüfen kann: <b>Fertig</b> klicken (nicht „In den Papierkorb“).',i4:'<b>Systemeinstellungen → Datenschutz &amp; Sicherheit</b> öffnen, nach unten scrollen, <b>Dennoch öffnen</b> klicken. Fertig: Oben in der Menüleiste sitzt ◎. Die App nutzt die Sprache deines Macs.',i_note:'Warum Schritt 3 und 4? Die App ist nicht von Apple notarisiert (dafür braucht man ein kostenpflichtiges Entwicklerkonto), deshalb fragt macOS einmal nach. Die DMG baut GitHub Actions aus dem öffentlichen Quellcode.',c_h:'Deine nächsten 25 Minuten gehören einer Sache.',src:'Quellcode auf GitHub'},
-tr:{n6:'Sayaç kaç kez dağıldığını değil, kaç kez geri döndüğünü gösterir. Dağılmak olur. Asıl beceri dönmek.',n6h:'Geri dönüş sayılır',n6t:'“Yine dağıldım.”',n5:'Süre doldu ama tam havaya mı girdin? Tek tıkla aynı görev devam eder.',n5h:'+10 dakika',n5t:'“Az kaldı!”',n4:'Mac\'ini beş dakika ya da daha uzun bir aradan sonra açtığında küçük bir kart görevini ve sıradaki adımını gösterir. Sessiz, kısa süre sonra kaybolur.',n4h:'Geri dönüş yolun',n4t:'“Bir dakika, nerede kalmıştım?”',t5:'Kısa mola',t6:'Düşünce parkı',t7:'Zıplama radarı',h1:'Şimdi tek bir iş.<br><em>Gerisi bekleyebilir.</em>',lead:'A\'dan B\'ye, B\'den C\'ye atlayan zihinler için küçük bir Mac menü çubuğu uygulaması. Dağılırsan ekranın seni geri çağırır. Gerçekten bir şeye bakman mı gerek? Bakabilirsin, ama bilerek.',quick:'Kısa mola…',breathe:'Bir nefes al. Buna şimdi gerçekten ihtiyacın var mı?',stay:'Görevde kal',offbtn:'2 dakika mola',w_h:'O anı bilirsin.',w_sub:'“Sadece bir şeye bakacağım.”',w1:'Önce bir mesaj, sonra bir sekme, sonra bir video. Yirmi dakika sonra ne için oturduğunu hatırlamıyorsun. <b>Bu bir karakter kusuru değil.</b> Bunu pek çok kişi bilir, DEHB\'li birçok kişi de.',w2:'Çoğu engelleyici buna kilitli bir kapıyla cevap verir. Bizce asıl nokta bu değil: bazen o diğer uygulamaya gerçekten ihtiyacın olur. Sinir bozan bir kilit de kapatılır.',w3:'Bu yüzden kilidin tersini yaptık: <b>omzuna dokunan bir arkadaş.</b> Fark eder, sorar ve kararı sana bırakır.',m_h:'Misyon',m:'Her plansız geçişi bilinçli bir seçime dönüştürmek.',v_h:'Vizyon',v:'Seni izlemeden ve kilitlemeden işlerini bitirmene yardım eden bir bilgisayar.',n_h:'Yeni: döngüden çık, işine geri dön',n_sub:'Odağın koptuğu anlar ve hemen sonrası için.',n1t:'“Sadece bakacağım…”',n1h:'Kısa mola',n1:'5 saniye nefes, sıradaki adımını not et, sonra 2 dakika serbest. Döndüğünde notun seni bekliyor.',n2t:'“Ha, bir de şunu yapmalıyım…”',n2h:'Düşünce park et',n2:'<kbd>⌃⌥P</kbd> tuşlarına bas, yaz, Enter. Fikrin güvende, sen yerinde kalıyorsun. Liste görev bitince karşında.',n3t:'“Nereden başlasam ki?”',n3h:'Zıplama radarı',n3:'Görev yok ama uygulamalar arasında deli gibi mi geçiyorsun? Küçük, dostça bir uyarı tek bir iş seçmeni önerir. Asla tam ekran değil, kolayca kapatılır.',r_h:'Neden böyle tasarlandı',r_sub:'Yararlandığımız araştırmalar. Hiçbiri StayFocused\'ı test etmedi.',r1h:'Küçük bir duraklama işe yarıyor',r1:'Kısa bir durdurma ekranı, insanların dikkat dağıtan telefon uygulamalarını daha az açmasını sağladı.',r2h:'Nerede kaldığını yaz',r2:'Geçmeden önce yapılan kısa bir plan, zihninin daha az kısmını yarım işte bırakır.',r3h:'Suçluluk duygusunu çoğu kişi bilir',r3:'DEHB ve zaman üzerine 5.379 Reddit gönderisinin yarısından fazlasında suçluluk ve kendini suçlama vardı. Bazıları için geri dönmek bile bir başarı.',r_note:'StayFocused bir odak aracıdır, tıbbi ürün değildir. DEHB\'yi teşhis veya tedavi etmez.',dl:'Mac için indir',fine:'Ücretsiz · açık kaynak · macOS 26 (Tahoe) veya üzeri',task:'3. bölümü çalış',goback:'Geri dön!',focuson:'Odaklan:',backbtn:'Göreve dön',hint:'👆 Dene: Dock\'ta yeşil işareti olmayan bir uygulamaya tıkla.',f_h:'Küçük uygulama. Net sinyal.',f_sub:'Hiçbir şeyi kilitlemez. Kısaca bakabilirsin, sadece farkında olursun.',f1h:'Hep gözünün önünde',f1:'Görev ve kalan süre menü çubuğunda durur.',f2h:'Temiz başlangıç',f2:'Başlarken izin vermediğin tüm uygulamalar gizlenir.',f3h:'Gözden kaçmaz',f3:'Tüm ekranlarda tam ekran uyarı. Gözden kaçırması zor.',f4h:'Dürüst geçmiş',f4:'Uygulama başına süre, odak ve dağınıklık ayrı, bir de geri dönüşlerin.',f5h:'Mac\'inde kalır',f5:'Ağ yok, hesap yok, izleme yok. Ekran kaydı veya erişilebilirlik izni istemez.',f6h:'Üç dil',f6:'İngilizce, Almanca ve Türkçe, Mac\'ine uygun.',s_h:'Nasıl görünüyor?',s_sub:'Uygulamadan gerçek ekran görüntüleri, örnek verilerle.',t1:'Yeni görev',t2:'Çalışıyor',t3:'Uyarı',t4:'Geçmiş',i_h:'Bir dakikada kurulur',i_sub:'Terminale gerek yok.',i1:'<a href="https://github.com/maxseidlitz/StayFocused/releases/latest/download/StayFocused.dmg">StayFocused.dmg dosyasını indir</a> ve aç.',i2:'<b>StayFocused</b>\'ı <b>Applications</b> (Uygulamalar) klasörüne sürükle.',i3:'Uygulamalar\'dan aç. macOS uygulamayı doğrulayamadığını söyler: <b>Bitti</b>\'ye tıkla (“Çöp Sepeti\'ne Taşı” değil).',i4:'<b>Sistem Ayarları → Gizlilik ve Güvenlik</b> bölümünü aç, aşağı kaydır, <b>Yine de Aç</b>\'a tıkla. Hazır: menü çubuğunda ◎ görünür. Uygulama Mac\'inin dilini kullanır.',i_note:'3. ve 4. adım neden gerekli? Uygulama Apple tarafından onaylanmadı (ücretli geliştirici hesabı gerekir), bu yüzden macOS bir kez sorar. DMG, herkese açık kaynak koddan GitHub Actions ile oluşturulur.',c_h:'Sonraki 25 dakikan tek bir işe ait.',src:'GitHub\'da kaynak kod'}
+de:{mn1:'Ablage',mn2:'Bearbeiten',mn3:'Darstellung',mn4:'Fenster',mn5:'Hilfe',n6:'Der Timer zeigt, wie oft du zurückgefunden hast, nicht wie oft du weg warst. Abdriften passiert. Zurückkommen ist die Kunst.',n6h:'Zurückkommen zählt',n6t:'„Mist, schon wieder abgedriftet.“',n5:'Zeit um, aber du bist gerade drin? Ein Klick, und derselbe Task läuft weiter.',n5h:'+10 Minuten',n5t:'„Ich bin so nah dran!“',n4:'Entsperrst du deinen Mac nach fünf Minuten oder länger, zeigt eine kleine Karte Task und nächsten Schritt. Ohne Ton, nach kurzem wieder weg.',n4h:'Dein Weg zurück',n4t:'„Moment, wo war ich?“',t5:'Kurz raus',t6:'Gedanke parken',t7:'Spring-Radar',h1:'Jetzt eine Sache.<br><em>Der Rest kann warten.</em>',lead:'Eine kleine Mac-App für die Menüleiste, für Köpfe, die von A nach B nach C springen. Schweifst du ab, holt dich dein Bildschirm zurück. Musst du wirklich kurz was nachsehen? Geht, aber bewusst.',quick:'Kurz raus…',breathe:'Atme kurz. Brauchst du das jetzt wirklich?',stay:'Doch dranbleiben',offbtn:'2 Minuten raus',w_h:'Du kennst den Moment.',w_sub:'„Ich schau nur kurz.“',w1:'Erst eine Nachricht, dann ein Tab, dann ein Video. Zwanzig Minuten später weißt du nicht mehr, wofür du dich hingesetzt hast. <b>Das ist keine Charakterschwäche.</b> Das kennen viele, auch viele mit ADHS.',w2:'Die meisten Blocker antworten mit einer abgeschlossenen Tür. Wir finden, das geht am Punkt vorbei: Manchmal brauchst du die andere App wirklich. Und eine Sperre, die nervt, wird abgeschaltet.',w3:'Also haben wir das Gegenteil einer Sperre gebaut: <b>jemanden, der dir auf die Schulter tippt.</b> Er merkt es, fragt nach und lässt dich entscheiden.',m_h:'Mission',m:'Aus jedem ungeplanten Wechsel eine bewusste Entscheidung machen.',v_h:'Vision',v:'Ein Computer, der dir hilft, Dinge fertig zu bekommen, ohne dich zu überwachen oder einzusperren.',n_h:'Neu: raus aus der Schleife und wieder rein in die Aufgabe',n_sub:'Für die Momente, in denen der Fokus reißt, und die direkt danach.',n1t:'„Ich schau nur kurz …“',n1h:'Kurz raus',n1:'5 Sekunden durchatmen, nächsten Schritt notieren, dann 2 Minuten frei. Kommst du zurück, liegt deine Notiz schon da.',n2t:'„Ach, ich muss noch …“',n2h:'Gedanken parken',n2:'<kbd>⌃⌥P</kbd> drücken, eintippen, Enter. Der Einfall ist sicher, du bleibst, wo du bist. Die Liste bekommst du am Ende des Tasks.',n3t:'„Wo fang ich überhaupt an?“',n3h:'Spring-Radar',n3:'Kein Task, aber du springst wild zwischen Apps? Ein kleiner, freundlicher Hinweis fragt, ob du dir eine Sache aussuchen magst. Nie im Vollbild, jederzeit abschaltbar.',r_h:'Warum es so gebaut ist',r_sub:'Forschung, an der wir uns orientiert haben. Keine davon hat StayFocused selbst getestet.',r1h:'Eine kleine Pause hilft',r1:'Ein kurzer Stopp-Bildschirm brachte Menschen dazu, ablenkende Handy-Apps seltener zu öffnen.',r2h:'Notier, wo du warst',r2:'Ein kurzer Plan vor dem Wechsel lässt weniger vom Kopf an der unfertigen Aufgabe hängen.',r3h:'Viele kennen das schlechte Gewissen',r3:'Schuld und Selbstvorwürfe kamen in mehr als der Hälfte von 5.379 Reddit-Beiträgen über ADHS und Zeit vor. Manche zählen schon das Zurückkommen als Erfolg.',r_note:'StayFocused ist ein Fokus-Werkzeug, kein Medizinprodukt. Es diagnostiziert und behandelt kein ADHS.',dl:'Für Mac herunterladen',fine:'Kostenlos · Open Source · macOS 26 (Tahoe) oder neuer',task:'Kapitel 3 lernen',goback:'Geh zurück!',focuson:'Kümmere dich um:',backbtn:'Zurück zur Aufgabe',hint:'👆 Probier’s aus: Klick im Dock auf eine App ohne grünen Haken.',f_h:'Kleine App. Klares Signal.',f_sub:'Sie sperrt nichts. Kurz nachsehen geht weiterhin, du merkst es nur.',f1h:'Immer im Blick',f1:'Task und Restzeit stehen in der Menüleiste.',f2h:'Sauberer Start',f2:'Beim Start werden alle nicht erlaubten Apps ausgeblendet.',f3h:'Nicht zu übersehen',f3:'Vollbild-Hinweis auf allen Bildschirmen. Schwer zu übersehen.',f4h:'Ehrliche Historie',f4:'Zeit pro App, getrennt nach Fokus und Ablenkung, plus deine Rückkehrer.',f5h:'Bleibt auf deinem Mac',f5:'Kein Netzwerk, kein Konto, kein Tracking. Keine Bildschirmaufnahme- oder Bedienungshilfen-Berechtigung.',f6h:'Drei Sprachen',f6:'Englisch, Deutsch und Türkisch, passend zu deinem Mac.',s_h:'So sieht’s aus',s_sub:'Echte Screenshots der App, mit Beispieldaten.',t1:'Task anlegen',t2:'Läuft',t3:'Hinweis',t4:'Historie',i_h:'In einer Minute installiert',i_sub:'Ganz ohne Terminal.',i1:'<a href="https://github.com/maxseidlitz/StayFocused/releases/latest/download/StayFocused.dmg">StayFocused.dmg herunterladen</a> und öffnen.',i2:'<b>StayFocused</b> auf <b>Programme</b> (Applications) ziehen.',i3:'Aus Programme öffnen. macOS meldet, dass es die App nicht überprüfen kann: <b>Fertig</b> klicken (nicht „In den Papierkorb“).',i4:'<b>Systemeinstellungen → Datenschutz &amp; Sicherheit</b> öffnen, nach unten scrollen, <b>Dennoch öffnen</b> klicken. Fertig: Oben in der Menüleiste sitzt ◎. Die App nutzt die Sprache deines Macs.',i_note:'Warum Schritt 3 und 4? Die App ist nicht von Apple notarisiert (dafür braucht man ein kostenpflichtiges Entwicklerkonto), deshalb fragt macOS einmal nach. Die DMG baut GitHub Actions aus dem öffentlichen Quellcode.',c_h:'Deine nächsten 25 Minuten gehören einer Sache.',src:'Quellcode auf GitHub'},
+tr:{mn1:'Dosya',mn2:'Düzen',mn3:'Görüntü',mn4:'Pencere',mn5:'Yardım',n6:'Sayaç kaç kez dağıldığını değil, kaç kez geri döndüğünü gösterir. Dağılmak olur. Asıl beceri dönmek.',n6h:'Geri dönüş sayılır',n6t:'“Yine dağıldım.”',n5:'Süre doldu ama tam havaya mı girdin? Tek tıkla aynı görev devam eder.',n5h:'+10 dakika',n5t:'“Az kaldı!”',n4:'Mac\'ini beş dakika ya da daha uzun bir aradan sonra açtığında küçük bir kart görevini ve sıradaki adımını gösterir. Sessiz, kısa süre sonra kaybolur.',n4h:'Geri dönüş yolun',n4t:'“Bir dakika, nerede kalmıştım?”',t5:'Kısa mola',t6:'Düşünce parkı',t7:'Zıplama radarı',h1:'Şimdi tek bir iş.<br><em>Gerisi bekleyebilir.</em>',lead:'A\'dan B\'ye, B\'den C\'ye atlayan zihinler için küçük bir Mac menü çubuğu uygulaması. Dağılırsan ekranın seni geri çağırır. Gerçekten bir şeye bakman mı gerek? Bakabilirsin, ama bilerek.',quick:'Kısa mola…',breathe:'Bir nefes al. Buna şimdi gerçekten ihtiyacın var mı?',stay:'Görevde kal',offbtn:'2 dakika mola',w_h:'O anı bilirsin.',w_sub:'“Sadece bir şeye bakacağım.”',w1:'Önce bir mesaj, sonra bir sekme, sonra bir video. Yirmi dakika sonra ne için oturduğunu hatırlamıyorsun. <b>Bu bir karakter kusuru değil.</b> Bunu pek çok kişi bilir, DEHB\'li birçok kişi de.',w2:'Çoğu engelleyici buna kilitli bir kapıyla cevap verir. Bizce asıl nokta bu değil: bazen o diğer uygulamaya gerçekten ihtiyacın olur. Sinir bozan bir kilit de kapatılır.',w3:'Bu yüzden kilidin tersini yaptık: <b>omzuna dokunan bir arkadaş.</b> Fark eder, sorar ve kararı sana bırakır.',m_h:'Misyon',m:'Her plansız geçişi bilinçli bir seçime dönüştürmek.',v_h:'Vizyon',v:'Seni izlemeden ve kilitlemeden işlerini bitirmene yardım eden bir bilgisayar.',n_h:'Yeni: döngüden çık, işine geri dön',n_sub:'Odağın koptuğu anlar ve hemen sonrası için.',n1t:'“Sadece bakacağım…”',n1h:'Kısa mola',n1:'5 saniye nefes, sıradaki adımını not et, sonra 2 dakika serbest. Döndüğünde notun seni bekliyor.',n2t:'“Ha, bir de şunu yapmalıyım…”',n2h:'Düşünce park et',n2:'<kbd>⌃⌥P</kbd> tuşlarına bas, yaz, Enter. Fikrin güvende, sen yerinde kalıyorsun. Liste görev bitince karşında.',n3t:'“Nereden başlasam ki?”',n3h:'Zıplama radarı',n3:'Görev yok ama uygulamalar arasında deli gibi mi geçiyorsun? Küçük, dostça bir uyarı tek bir iş seçmeni önerir. Asla tam ekran değil, kolayca kapatılır.',r_h:'Neden böyle tasarlandı',r_sub:'Yararlandığımız araştırmalar. Hiçbiri StayFocused\'ı test etmedi.',r1h:'Küçük bir duraklama işe yarıyor',r1:'Kısa bir durdurma ekranı, insanların dikkat dağıtan telefon uygulamalarını daha az açmasını sağladı.',r2h:'Nerede kaldığını yaz',r2:'Geçmeden önce yapılan kısa bir plan, zihninin daha az kısmını yarım işte bırakır.',r3h:'Suçluluk duygusunu çoğu kişi bilir',r3:'DEHB ve zaman üzerine 5.379 Reddit gönderisinin yarısından fazlasında suçluluk ve kendini suçlama vardı. Bazıları için geri dönmek bile bir başarı.',r_note:'StayFocused bir odak aracıdır, tıbbi ürün değildir. DEHB\'yi teşhis veya tedavi etmez.',dl:'Mac için indir',fine:'Ücretsiz · açık kaynak · macOS 26 (Tahoe) veya üzeri',task:'3. bölümü çalış',goback:'Geri dön!',focuson:'Odaklan:',backbtn:'Göreve dön',hint:'👆 Dene: Dock\'ta yeşil işareti olmayan bir uygulamaya tıkla.',f_h:'Küçük uygulama. Net sinyal.',f_sub:'Hiçbir şeyi kilitlemez. Kısaca bakabilirsin, sadece farkında olursun.',f1h:'Hep gözünün önünde',f1:'Görev ve kalan süre menü çubuğunda durur.',f2h:'Temiz başlangıç',f2:'Başlarken izin vermediğin tüm uygulamalar gizlenir.',f3h:'Gözden kaçmaz',f3:'Tüm ekranlarda tam ekran uyarı. Gözden kaçırması zor.',f4h:'Dürüst geçmiş',f4:'Uygulama başına süre, odak ve dağınıklık ayrı, bir de geri dönüşlerin.',f5h:'Mac\'inde kalır',f5:'Ağ yok, hesap yok, izleme yok. Ekran kaydı veya erişilebilirlik izni istemez.',f6h:'Üç dil',f6:'İngilizce, Almanca ve Türkçe, Mac\'ine uygun.',s_h:'Nasıl görünüyor?',s_sub:'Uygulamadan gerçek ekran görüntüleri, örnek verilerle.',t1:'Yeni görev',t2:'Çalışıyor',t3:'Uyarı',t4:'Geçmiş',i_h:'Bir dakikada kurulur',i_sub:'Terminale gerek yok.',i1:'<a href="https://github.com/maxseidlitz/StayFocused/releases/latest/download/StayFocused.dmg">StayFocused.dmg dosyasını indir</a> ve aç.',i2:'<b>StayFocused</b>\'ı <b>Applications</b> (Uygulamalar) klasörüne sürükle.',i3:'Uygulamalar\'dan aç. macOS uygulamayı doğrulayamadığını söyler: <b>Bitti</b>\'ye tıkla (“Çöp Sepeti\'ne Taşı” değil).',i4:'<b>Sistem Ayarları → Gizlilik ve Güvenlik</b> bölümünü aç, aşağı kaydır, <b>Yine de Aç</b>\'a tıkla. Hazır: menü çubuğunda ◎ görünür. Uygulama Mac\'inin dilini kullanır.',i_note:'3. ve 4. adım neden gerekli? Uygulama Apple tarafından onaylanmadı (ücretli geliştirici hesabı gerekir), bu yüzden macOS bir kez sorar. DMG, herkese açık kaynak koddan GitHub Actions ile oluşturulur.',c_h:'Sonraki 25 dakikan tek bir işe ait.',src:'GitHub\'da kaynak kod'}
 };
 const $$ = s => [...document.querySelectorAll(s)], $ = s => document.querySelector(s);
 T.en = {}; $$('[data-i]').forEach(e => T.en[e.dataset.i] = e.innerHTML);
@@ -248,6 +309,11 @@ function setLang(l){
   $$('[data-i]').forEach(e => e.innerHTML = T[lang][e.dataset.i]);
   $$('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
   showShot();
+  showDate();
+}
+function showDate(){
+  const now = new Date();
+  $('#date').textContent = now.toLocaleDateString(lang, {weekday:'short', day:'numeric', month:'short'}) + '  ' + now.toLocaleTimeString(lang, {hour:'2-digit', minute:'2-digit'});
 }
 $$('[data-lang]').forEach(b => b.onclick = () => { store(b.dataset.lang); setLang(b.dataset.lang); });
 $$('[data-shot]').forEach(b => b.onclick = () => {
@@ -259,15 +325,24 @@ $$('[data-shot]').forEach(b => b.onclick = () => {
 // Demo
 const alarm = $('#alarm'), title = $('#title');
 let allowed = '📝 Editor';
-title.textContent = allowed;
+// Fenster und Menüleiste zeigen die vordere App
+function front(app){
+  const button = $(`[data-app="${app}"]`), name = button.getAttribute('aria-label');
+  title.textContent = app;
+  $('#appname').textContent = name;
+  $('#win').dataset.kind = button.dataset.kind;
+  button.classList.add('open');
+}
+front(allowed);
+if (/Mac|iPhone|iPad/.test(navigator.platform)) $('.mac').classList.add('is-apple');   // Apple-Zeichen gibt es nur dort
 $$('[data-app]').forEach(b => b.onclick = () => {
-  title.textContent = b.dataset.app;
+  front(b.dataset.app);
   resetStages();
   const ok = b.classList.contains('ok');
   if (ok) { allowed = b.dataset.app; off = 0; }
   alarm.classList.toggle('on', !ok && off === 0);
 });
-function goBack(){ title.textContent = allowed; alarm.classList.remove('on'); }
+function goBack(){ front(allowed); alarm.classList.remove('on'); }
 let breath = 0, off = 0;
 function resetStages(){ clearInterval(breath); $('#stage1').hidden = false; $('#stage2').hidden = true; }
 $('#back').onclick = goBack;
