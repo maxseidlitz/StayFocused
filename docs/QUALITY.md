@@ -44,7 +44,8 @@ Der CI-Job `ui` baut die App, installiert sie auf einem macOS-Runner und bedient
 Elemente werden über die Bedienungshilfen gefunden, geklickt und getippt wird mit echten Maus- und
 Tastaturereignissen. Geprüft werden Anlegen und Starten, Warnung und Rückkehr, „Kurz raus“ inklusive
 Ablauf nach zwei Minuten, „Gedanken parken“, Task beenden, gespeicherte Historie, „Spring-Radar“,
-Historie und Einstellungen. Ergebnis und Screenshot-Kennungen stehen als Annotationen am Lauf
+„+10 min“, App freigeben und entziehen, nächster Schritt, Rückkehrkarte (auch nach fünf Minuten
+gemeldeter Sperre, deshalb dauert der Job gut zehn Minuten), Einstellungen umschalten und Eintrag löschen. Ergebnis und Screenshot-Kennungen stehen als Annotationen am Lauf
 (`ui-results`, `ui-shots`); ein Screenshot wird mit
 `gh api repos/<owner>/<repo>/git/blobs/<sha> --jq .content | base64 -d > bild.jpg` geholt.
 
@@ -61,11 +62,14 @@ nicht ausgeführt.
 | Task anlegen und starten | Klicktest, Unit | „Andere App wählen“ (Dateidialog) nur Code |
 | Andere Apps ausblenden, „Zurück zur Aufgabe“ | Klicktest, Unit | Vollbild-Apps ungetestet |
 | Vollbild-Warnung | Klicktest, Unit | mehrere Monitore nur Code |
-| App während des Tasks freigeben / entziehen | Unit | Oberfläche ungetestet |
-| Kurz raus | Klicktest, Unit | |
+| App während des Tasks freigeben / entziehen | Klicktest, Unit | |
+| Kurz raus, „Doch dranbleiben“, nächster Schritt | Klicktest, Unit | |
+| Rückkehrkarte | Klicktest, Unit | Sperre nur als Systemmeldung nachgestellt, nie echt gesperrt |
+| „+10 min“ | Klicktest, Unit | |
+| Zähler „zurückgefunden“ | Klicktest, Unit | |
 | Gedanken parken (⌃⌥P) | Klicktest, Unit | andere Tastaturbelegungen ungetestet |
 | Task beenden, Zeit um, Zusammenfassung | Klicktest | |
-| Historie anzeigen | Klicktest, Unit | Löschen nur Unit |
+| Historie anzeigen und löschen | Klicktest, Unit | |
 | Spring-Radar | Klicktest, Unit | Schwellenwert nicht mit Menschen geprüft |
-| Einstellungen: Sprache, Autostart, Radar-Schalter | Klicktest (nur Anzeige) | Umschalten nur Code |
-| Pause bei Schlaf und Sperre | Unit | echte Systemereignisse ungetestet |
+| Einstellungen: Sprache, Autostart, Radar-Schalter | Klicktest | Autostart umschalten nur Code, Türkisch nicht angeklickt |
+| Pause bei Schlaf und Sperre | Klicktest (Sperrmeldung), Unit | Schlaf und Benutzerwechsel ungetestet |
