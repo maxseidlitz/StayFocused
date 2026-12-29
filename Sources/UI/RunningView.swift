@@ -10,6 +10,7 @@ struct RunningView: View {
         countdown
         Text(session.task).font(.title3.weight(.semibold)).multilineTextAlignment(.center).lineLimit(2)
         apps
+        parkButton
         actions
     }
 
@@ -52,6 +53,16 @@ struct RunningView: View {
         AppList(count: session.allowed.count, content: AnyView(ForEach(session.allowed) { app in
             AppRow(app: app, symbol: "minus.circle", tint: .secondary) { controller.toggle(app) }
         }))
+    }
+
+    private var parkButton: some View {
+        let count = session.parked?.count ?? 0
+        return Button { controller.showCapture() } label: {
+            Label(loc("Park a thought  ⌃⌥Space", "Gedanken parken  ⌃⌥Leertaste", "Düşünce park et  ⌃⌥Boşluk")
+                  + (count > 0 ? " (\(count))" : ""), systemImage: "tray.and.arrow.down")
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.glass)
     }
 
     private var actions: some View {

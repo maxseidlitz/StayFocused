@@ -57,6 +57,7 @@ struct HistoryView: View {
     private func sessionRow(_ s: Session) -> some View {
         DisclosureGroup {
             UsageRows(usage: s.usage)
+            ParkedRows(thoughts: s.parked ?? [])
         } label: {
             VStack(alignment: .leading, spacing: 2) {
                 Text(s.task).fontWeight(.semibold)

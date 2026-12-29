@@ -29,6 +29,8 @@ struct OverlayCard: View {
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
             Text(note).font(.title3).foregroundStyle(.primary.opacity(0.7))
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
             buttons
         }
         .overlayCardFrame()

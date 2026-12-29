@@ -34,3 +34,14 @@ struct UsageRows: View {
         }
     }
 }
+
+struct ParkedRows: View {
+    let thoughts: [String]
+
+    var body: some View {
+        ForEach(Array(thoughts.enumerated()), id: \.offset) { _, thought in
+            Label(thought, systemImage: "lightbulb")
+                .textSelection(.enabled)
+        }
+    }
+}

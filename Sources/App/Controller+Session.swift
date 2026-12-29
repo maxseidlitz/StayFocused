@@ -11,6 +11,7 @@ extension Controller {
         activity = ProcessInfo.processInfo.beginActivity(options: .userInitiatedAllowingIdleSystemSleep,
                                                          reason: "Task running")
         startTimer()
+        hotKey = HotKey { [weak self] in self?.toggleCapture() }
         goBack()
         switched(to: NSWorkspace.shared.frontmostApplication)
     }
@@ -24,6 +25,8 @@ extension Controller {
         timer = nil
         if let activity { ProcessInfo.processInfo.endActivity(activity) }
         activity = nil
+        hotKey = nil
+        closeCapture()
         overlay.hide()
         updateTitle()
     }

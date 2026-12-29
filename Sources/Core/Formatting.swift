@@ -26,6 +26,16 @@ func menuTitle(task: String, remaining: TimeInterval, peek: TimeInterval? = nil)
 func doneSummary(_ s: Session) -> String {
     loc("Focus", "Fokus", "Odak") + " \(readable(s.focused)) · "
         + loc("Distracted", "Abgelenkt", "Dağınık") + " \(readable(s.distracted))"
+        + parkedList(s.parked ?? [])
+}
+
+/// Geparkte Gedanken für die "Zeit um"-Karte, höchstens `limit` Zeilen
+func parkedList(_ thoughts: [String], limit: Int = 5) -> String {
+    guard !thoughts.isEmpty else { return "" }
+    var lines = [loc("Parked thoughts:", "Geparkte Gedanken:", "Park edilen düşünceler:")]
+    lines += thoughts.prefix(limit).map { "• \($0)" }
+    if thoughts.count > limit { lines.append("+ \(thoughts.count - limit)") }
+    return "\n\n" + lines.joined(separator: "\n")
 }
 
 /// Zeile unter dem Task-Namen in der Historie

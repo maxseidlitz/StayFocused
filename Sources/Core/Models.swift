@@ -27,6 +27,7 @@ struct Session: Codable, Identifiable {
     // Optional, damit ältere history.json-Dateien lesbar bleiben
     var peeks: Int?
     var nextStep: String?
+    var parked: [String]?
 
     var remaining: TimeInterval { max(0, planned - elapsed) }
     var isFinished: Bool { remaining <= 0 }
@@ -44,6 +45,13 @@ struct Session: Codable, Identifiable {
         peeks = (peeks ?? 0) + 1
         let trimmed = step.trimmingCharacters(in: .whitespacesAndNewlines)
         if !trimmed.isEmpty { nextStep = trimmed }
+    }
+
+    /// Merkt sich einen Gedanken für nach dem Task
+    mutating func park(_ thought: String) {
+        let trimmed = thought.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        parked = (parked ?? []) + [trimmed]
     }
 
     /// `app == nil`: neutrale Zeit (dieses Tool, Systemdialoge) zählt nur zur Laufzeit.

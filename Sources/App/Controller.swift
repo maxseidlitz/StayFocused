@@ -20,6 +20,8 @@ final class Controller: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSWi
     let overlay = Overlay()
     var historyWindow: NSWindow?
     var settingsWindow: NSWindow?
+    var capturePanel: NSPanel?
+    var hotKey: HotKey?   // nur während eines Tasks belegt
 
     var now: Double { ProcessInfo.processInfo.systemUptime }
 

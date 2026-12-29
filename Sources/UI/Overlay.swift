@@ -7,11 +7,6 @@ private final class FirstClickHostingView<V: View>: NSHostingView<V> {
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 }
 
-// Randlose Panels nehmen sonst keine Tastatur an (Textfeld auf der Warnkarte)
-final class KeyPanel: NSPanel {
-    override var canBecomeKey: Bool { true }
-}
-
 final class Overlay {
     private var windows: [NSWindow] = []
     private var rebuild: (() -> Void)?
@@ -56,7 +51,7 @@ final class Overlay {
     }
 
     private func backdropPanel(tint: Color, task: String, on screen: NSScreen) -> NSPanel {
-        let back = panel(screen.frame)
+        let back = KeyPanel.floating(screen.frame)
         back.ignoresMouseEvents = true
         back.contentView = NSHostingView(rootView: OverlayBackdrop(tint: tint, task: task))
         back.orderFrontRegardless()
@@ -67,23 +62,9 @@ final class Overlay {
         let host = FirstClickHostingView(rootView: card)
         let size = host.fittingSize
         let origin = NSPoint(x: screen.frame.midX - size.width / 2, y: screen.frame.midY - size.height / 2)
-        let front = panel(NSRect(origin: origin, size: size))
+        let front = KeyPanel.floating(NSRect(origin: origin, size: size))
         front.contentView = host
         front.orderFrontRegardless()
         return front
-    }
-
-    private func panel(_ frame: NSRect) -> NSPanel {
-        let p = KeyPanel(contentRect: frame, styleMask: [.borderless, .nonactivatingPanel],
-                        backing: .buffered, defer: false)
-        p.level = .statusBar   // über Vollbild-Apps, aber unter geöffneten Menüs
-        p.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
-        p.isOpaque = false
-        p.backgroundColor = .clear
-        p.hasShadow = false
-        p.hidesOnDeactivate = false
-        p.canHide = false   // NSApp.hide nach dem Schließen eines Fensters darf die Warnung nicht schlucken
-        p.isReleasedWhenClosed = false
-        return p
     }
 }
