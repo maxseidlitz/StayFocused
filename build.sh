@@ -10,13 +10,13 @@ trap 'rm -rf "$WORK"' EXIT
 APP="$WORK/StayFocused.app"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 
-swift Icon.swift "$WORK/AppIcon.iconset"
+swift scripts/Icon.swift "$WORK/AppIcon.iconset"
 iconutil -c icns "$WORK/AppIcon.iconset" -o "$APP/Contents/Resources/AppIcon.icns"
 
 # Universal: Apple Silicon und Intel
 for arch in arm64 x86_64; do
     swiftc -O -parse-as-library -target "$arch-apple-macos26.0" \
-        Core.swift Overlay.swift Views.swift App.swift -o "$WORK/$arch"
+        Sources/*/*.swift -o "$WORK/$arch"
 done
 lipo -create "$WORK/arm64" "$WORK/x86_64" -output "$APP/Contents/MacOS/StayFocused"
 

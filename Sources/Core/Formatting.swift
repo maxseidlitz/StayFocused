@@ -1,0 +1,38 @@
+// Texte aus Zeiten und Sitzungen
+import Foundation
+
+func clock(_ t: TimeInterval) -> String {
+    let s = Int(t.rounded(.up))
+    return s >= 3600 ? String(format: "%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60)
+                     : String(format: "%02d:%02d", s / 60, s % 60)
+}
+
+func readable(_ t: TimeInterval) -> String {
+    let s = Int(t.rounded())
+    let sec = loc("s", "s", "sn"), min = loc("min", "min", "dk"), hour = loc("h", "h", "sa")
+    if s < 60 { return "\(s) \(sec)" }
+    if s < 3600 { return "\(s / 60) \(min) \(s % 60) \(sec)" }
+    return "\(s / 3600) \(hour) \(s / 60 % 60) \(min)"
+}
+
+/// Titel neben dem Menüleisten-Symbol; lange Namen werden gekürzt
+func menuTitle(task: String, remaining: TimeInterval) -> String {
+    let name = task.count > 30 ? task.prefix(29) + "…" : Substring(task)
+    return " \(name) · \(clock(remaining))"
+}
+
+/// Zusammenfassung auf der "Zeit um"-Karte
+func doneSummary(_ s: Session) -> String {
+    loc("Focus", "Fokus", "Odak") + " \(readable(s.focused)) · "
+        + loc("Distracted", "Abgelenkt", "Dağınık") + " \(readable(s.distracted))"
+}
+
+/// Zeile unter dem Task-Namen in der Historie
+func historySummary(_ s: Session) -> String {
+    let date = s.start.formatted(.dateTime.day().month().year().hour().minute().locale(language.locale))
+    let of = loc("\(readable(s.elapsed)) of \(readable(s.planned))",
+                 "\(readable(s.elapsed)) von \(readable(s.planned))",
+                 "\(readable(s.elapsed)) / \(readable(s.planned))")
+    return "\(date) · \(of) · " + loc("Focus", "Fokus", "Odak") + " \(readable(s.focused)) · \(s.distractions)× "
+        + loc("distracted", "abgelenkt", "dağıldın")
+}

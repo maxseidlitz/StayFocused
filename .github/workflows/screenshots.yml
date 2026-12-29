@@ -14,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: Build
-        run: swiftc -parse-as-library -D SCREENSHOTS -import-objc-header Tests/VirtualDisplay.h Core.swift Overlay.swift Views.swift App.swift Tests/Screenshots.swift -o "$RUNNER_TEMP/screenshots"
+        run: swiftc -parse-as-library -D SCREENSHOTS -import-objc-header Tests/VirtualDisplay.h Sources/*/*.swift Tests/Screenshots.swift -o "$RUNNER_TEMP/screenshots"
       - name: Capture
         run: |
           defaults write -g AppleAccentColor -int 3   # grün

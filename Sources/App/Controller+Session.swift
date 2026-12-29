@@ -1,0 +1,93 @@
+// Ablauf einer Sitzung: Start, Takt, App-Wechsel, Warnung, Ende
+import AppKit
+
+extension Controller {
+    func start(task: String, minutes: Int, apps: [AppRef]) {
+        stop()
+        overlay.hide()
+        popover.performClose(nil)
+        session = Session(task: task, planned: Double(minutes * 60), allowed: apps)
+        engine.begin(allowed: apps, now: now)
+        activity = ProcessInfo.processInfo.beginActivity(options: .userInitiatedAllowingIdleSystemSleep,
+                                                         reason: "Task running")
+        startTimer()
+        goBack()
+        switched(to: NSWorkspace.shared.frontmostApplication)
+    }
+
+    func stop() {
+        accrue()
+        guard let s = session else { return }
+        history.save(s)
+        session = nil
+        timer?.invalidate()
+        timer = nil
+        if let activity { ProcessInfo.processInfo.endActivity(activity) }
+        activity = nil
+        overlay.hide()
+        updateTitle()
+    }
+
+    func accrue() {
+        guard let seconds = engine.takeElapsed(now: now) else { return }
+        session?.add(seconds, app: engine.current)
+    }
+
+    func away(_ reason: AwayReason, _ isAway: Bool) {
+        accrue()
+        engine.setAway(reason, isAway)
+        if isAway { overlay.hide() }
+    }
+
+    func switched(to app: NSRunningApplication?) {
+        accrue()
+        engine.activate(trackedApp(id: app?.bundleIdentifier, name: app?.localizedName,
+                                   ownID: Bundle.main.bundleIdentifier))
+        evaluate()
+        updateTitle()
+    }
+
+    /// Warnung ein- oder ausblenden
+    func evaluate() {
+        switch engine.evaluate(session, now: now, warningVisible: overlay.isVisible) {
+        case .keep: break
+        case .hide: overlay.hide()
+        case .warn: warn()
+        }
+    }
+
+    private func startTimer() {
+        let t = Timer(timeInterval: 0.5, repeats: true) { [weak self] _ in self?.tick() }
+        RunLoop.main.add(t, forMode: .common)
+        timer = t
+    }
+
+    private func tick() {
+        // Falls eine Aktivierungs-Meldung ausbleibt
+        let front = NSWorkspace.shared.frontmostApplication
+        if engine.missedSwitch(frontmostID: front?.bundleIdentifier) { switched(to: front) }
+        accrue()
+        guard let s = session else { return }
+        if s.isFinished { return finish(s) }
+        if engine.takeSaveDue(now: now) { history.save(s) }
+        evaluate()
+        updateTitle()
+    }
+
+    private func finish(_ s: Session) {
+        let task = s.task, summary = doneSummary(s)
+        stop()
+        NSSound(named: "Glass")?.play()
+        overlay.showDone(task: task, summary: summary, onNew: { [weak self] in
+            self?.overlay.hide()
+            self?.showPanel()
+        })
+    }
+
+    private func warn() {
+        guard let task = session?.task else { return }
+        session?.distractions += 1
+        NSSound(named: "Funk")?.play()
+        overlay.showWarning(task: task, onBack: { [weak self] in self?.goBack() })
+    }
+}

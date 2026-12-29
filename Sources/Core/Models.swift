@@ -1,0 +1,53 @@
+// Datenmodell (ohne UI, separat testbar)
+import Foundation
+
+struct AppRef: Codable, Hashable, Identifiable {
+    var id: String      // Bundle-ID
+    var name: String
+}
+
+struct AppUsage: Codable, Identifiable {
+    var id: String
+    var name: String
+    var focused: TimeInterval = 0     // Zeit, während die App freigegeben war
+    var distracted: TimeInterval = 0  // Zeit, während sie nicht freigegeben war
+
+    var total: TimeInterval { focused + distracted }
+}
+
+struct Session: Codable, Identifiable {
+    var id = UUID()
+    var task: String
+    var start = Date()
+    var planned: TimeInterval
+    var elapsed: TimeInterval = 0
+    var distractions = 0
+    var allowed: [AppRef]
+    var usage: [AppUsage] = []
+
+    var remaining: TimeInterval { max(0, planned - elapsed) }
+    var isFinished: Bool { remaining <= 0 }
+    var focused: TimeInterval { usage.reduce(0) { $0 + $1.focused } }
+    var distracted: TimeInterval { usage.reduce(0) { $0 + $1.distracted } }
+    func isAllowed(_ bundleID: String) -> Bool { allowed.contains { $0.id == bundleID } }
+
+    /// Gibt eine App frei bzw. entzieht die Freigabe.
+    mutating func toggleAllowed(_ app: AppRef) {
+        if isAllowed(app.id) { allowed.removeAll { $0.id == app.id } } else { allowed.append(app) }
+    }
+
+    /// `app == nil`: neutrale Zeit (dieses Tool, Systemdialoge) zählt nur zur Laufzeit.
+    mutating func add(_ seconds: TimeInterval, app: AppRef?) {
+        let step = min(max(0, seconds), remaining)
+        elapsed += step
+        guard let app, step > 0 else { return }
+        let i = usageIndex(for: app)
+        if isAllowed(app.id) { usage[i].focused += step } else { usage[i].distracted += step }
+    }
+
+    private mutating func usageIndex(for app: AppRef) -> Int {
+        if let i = usage.firstIndex(where: { $0.id == app.id }) { return i }
+        usage.append(AppUsage(id: app.id, name: app.name))
+        return usage.count - 1
+    }
+}
