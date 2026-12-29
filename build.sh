@@ -3,7 +3,7 @@
 # ./build.sh dmg   baut build/StayFocused.dmg zum Weitergeben
 set -euo pipefail
 cd "$(dirname "$0")"
-VERSION="2.4"
+VERSION="3.0"
 
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT

@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>StayFocused – One task. Your apps. Nothing else.</title>
-<meta name="description" content="A free, open-source macOS menu bar app that calls you back when you drift away from your task.">
+<title>StayFocused – One thing now. Everything else can wait.</title>
+<meta name="description" content="A free, open-source Mac menu bar app for jumpy brains: it calls you back to your task, lets you step out on purpose and parks stray thoughts.">
 <meta property="og:title" content="StayFocused">
-<meta property="og:description" content="One task. Your apps. Nothing else.">
+<meta property="og:description" content="One thing now. Everything else can wait.">
 <meta property="og:image" content="https://maxseidlitz.github.io/StayFocused/img/banner.png">
 <meta name="theme-color" content="#0d0a22">
 <link rel="icon" href="img/icon.png">
@@ -75,6 +75,20 @@ ol li::before{content:counter(s);flex:0 0 34px;height:34px;border-radius:50%;bac
 .note{max-width:720px;margin:20px auto 0;color:var(--dim);font-size:15px;border-left:3px solid var(--coral);padding-left:16px}
 .center{text-align:center}
 footer{border-top:1px solid var(--line);padding:34px 0;color:var(--dim);font-size:14px;text-align:center}
+.alarm .row{display:flex;gap:.8em;justify-content:center;flex-wrap:wrap}
+.alarm button.ghost{background:rgba(255,255,255,.16)}
+.alarm button:disabled{opacity:.45;cursor:default}
+.alarm [hidden]{display:none}
+.story{max-width:720px;margin:0 auto;font-size:18px;color:var(--dim);display:grid;gap:18px}
+.story b{color:var(--text)}
+.mv{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px;margin-top:40px}
+.mv .card h3{margin-top:0;color:var(--coral);font-size:14px;text-transform:uppercase;letter-spacing:.12em}
+.mv .card p{color:var(--text);font-size:21px;line-height:1.4;font-weight:600}
+.big{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));margin-bottom:18px}
+.big .card{background:linear-gradient(160deg,rgba(106,75,255,.22),rgba(255,255,255,.05))}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--coral)}
+kbd{font:inherit;font-size:.9em;background:rgba(255,255,255,.12);border:1px solid var(--line);border-radius:6px;padding:0 6px}
+.src{font-size:13px;margin-top:10px}
 .reveal{opacity:0;transform:translateY(28px);transition:opacity .7s,transform .7s}
 .reveal.in{opacity:1;transform:none}
 @media(max-width:700px){.gh{display:none}.mac{aspect-ratio:4/5;font-size:2.9cqw}.win{left:6%;right:6%}.stage{height:480px}header{padding-top:52px}}
@@ -93,8 +107,8 @@ footer{border-top:1px solid var(--line);padding:34px 0;color:var(--dim);font-siz
 
 <main>
 <header class="wrap">
-  <h1 data-i="h1">One task. Your apps.<br><em>Nothing else.</em></h1>
-  <p class="lead" data-i="lead">A tiny Mac menu bar app for everyone who jumps from A to B to C. Drift away, and your whole screen calls you back.</p>
+  <h1 data-i="h1">One thing now.<br><em>Everything else can wait.</em></h1>
+  <p class="lead" data-i="lead">A tiny Mac menu bar app for brains that jump from A to B to C. Drift off and your screen calls you back. Really need to check something? You can, on purpose.</p>
   <a class="btn" href="https://github.com/maxseidlitz/StayFocused/releases/latest/download/StayFocused.dmg">⬇ <span data-i="dl">Download for Mac</span></a>
   <p class="fine" data-i="fine">Free · open source · macOS 26 (Tahoe) or newer</p>
 </header>
@@ -104,9 +118,15 @@ footer{border-top:1px solid var(--line);padding:34px 0;color:var(--dim);font-siz
     <div class="bar"><span>◎ <span data-i="task">Study chapter 3</span> · <span id="clock">25:00</span></span></div>
     <div class="win"><b id="title"></b><div class="body"><i style="width:55%"></i><i></i><i style="width:92%"></i><i style="width:74%"></i><i></i><i style="width:40%"></i></div></div>
     <div class="alarm" id="alarm" role="alert"><div>
-      <strong data-i="goback">Go back!</strong>
-      <p><span data-i="focuson">Focus on:</span> <span data-i="task">Study chapter 3</span></p>
-      <button id="back" data-i="backbtn">Back to my task</button>
+      <div id="stage1">
+        <strong data-i="goback">Go back!</strong>
+        <p><span data-i="focuson">Focus on:</span> <span data-i="task">Study chapter 3</span></p>
+        <div class="row"><button class="ghost" id="quick" data-i="quick">Quick look…</button><button id="back" data-i="backbtn">Back to my task</button></div>
+      </div>
+      <div id="stage2" hidden>
+        <p data-i="breathe">Breathe. Do you really need this now?</p>
+        <div class="row"><button id="stay" data-i="stay">Stay on task</button><button class="ghost" id="off" disabled><span data-i="offbtn">2 minutes off</span> <span id="count"></span></button></div>
+      </div>
     </div></div>
     <div class="dock">
       <button class="ok" data-app="📝 Editor" aria-label="Editor"><span>📝</span></button>
@@ -118,6 +138,30 @@ footer{border-top:1px solid var(--line);padding:34px 0;color:var(--dim);font-siz
   </div>
   <p class="hint" data-i="hint">👆 Try it: click an app in the dock that has no green check.</p>
 </div>
+
+<section class="wrap" id="why">
+  <h2 class="reveal" data-i="w_h">You know that moment.</h2>
+  <p class="sub reveal" data-i="w_sub">“I’ll just check one thing.”</p>
+  <div class="story">
+    <p class="reveal" data-i="w1">You open a message, then a tab, then a video. Twenty minutes later you can’t remember what you sat down to do. <b>That isn’t a character flaw.</b> For many people, especially with ADHD, switching is effortless and finding the way back is hard.</p>
+    <p class="reveal" data-i="w2">Most blockers answer with a locked door. We think that misses the point: sometimes you really do need that other app. And a lock that annoys you gets switched off.</p>
+    <p class="reveal" data-i="w3">So we built the opposite of a lock: <b>a friend who taps you on the shoulder.</b> It notices, it asks, and it leaves the decision with you.</p>
+  </div>
+  <div class="mv">
+    <div class="card reveal"><h3 data-i="m_h">Mission</h3><p data-i="m">Turn every unplanned switch into a conscious choice.</p></div>
+    <div class="card reveal"><h3 data-i="v_h">Vision</h3><p data-i="v">A computer that helps you finish things, without watching you or locking you in.</p></div>
+  </div>
+</section>
+
+<section class="wrap">
+  <h2 class="reveal" data-i="n_h">New: three ways out of the hopping loop</h2>
+  <p class="sub reveal" data-i="n_sub">Built for the three moments where focus usually breaks.</p>
+  <div class="big">
+    <div class="card reveal"><span class="tag" data-i="n1t">“I’ll just check…”</span><h3 data-i="n1h">Quick look</h3><p data-i="n1">A 5-second breather, a note with your next step, then 2 minutes off. When time is up, your note is waiting for you.</p></div>
+    <div class="card reveal"><span class="tag" data-i="n2t">“Oh, I also have to…”</span><h3 data-i="n2h">Park a thought</h3><p data-i="n2">Press <kbd>⌃⌥Space</kbd>, type it, hit Enter. The idea is safe, you stay where you are. You get the list when the task ends.</p></div>
+    <div class="card reveal"><span class="tag" data-i="n3t">“What was I doing?”</span><h3 data-i="n3h">Hop radar</h3><p data-i="n3">No task running and you’re switching apps like crazy? A small, friendly hint asks you to pick one thing. Never full screen, easy to turn off.</p></div>
+  </div>
+</section>
 
 <section class="wrap">
   <h2 class="reveal" data-i="f_h">Small app. Clear signal.</h2>
@@ -144,6 +188,17 @@ footer{border-top:1px solid var(--line);padding:34px 0;color:var(--dim);font-siz
   <div class="stage"><img id="shot" src="img/en/auswahl.png" alt="New task"></div>
 </section>
 
+<section class="wrap" id="science">
+  <h2 class="reveal" data-i="r_h">Why it’s built this way</h2>
+  <p class="sub reveal" data-i="r_sub">Research we leaned on. None of it tested StayFocused itself.</p>
+  <div class="grid">
+    <div class="card reveal"><h3 data-i="r1h">A tiny pause helps</h3><p data-i="r1">A short friction screen made people open distracting phone apps less often.</p><p class="src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9974409">Grüning et al., PNAS 2023</a></p></div>
+    <div class="card reveal"><h3 data-i="r2h">Write down where you were</h3><p data-i="r2">A quick plan before switching leaves less of your head stuck on the unfinished task.</p><p class="src"><a href="https://econpapers.repec.org/RePEc:inm:ororsc:v:29:y:2018:i:3:p:380-397">Leroy &amp; Glomb, 2018</a></p></div>
+    <div class="card reveal"><h3 data-i="r3h">Too strict gets switched off</h3><p data-i="r3">Neurodivergent students described rigid blockers as something they end up abandoning.</p><p class="src"><a href="https://dl.acm.org/doi/10.1145/3772318.3790801">ACM CHI 2026</a></p></div>
+  </div>
+  <p class="note reveal" data-i="r_note">StayFocused is a focus tool, not a medical product. It doesn’t diagnose or treat ADHD.</p>
+</section>
+
 <section class="wrap" id="install">
   <h2 class="reveal" data-i="i_h">Installed in one minute</h2>
   <p class="sub reveal" data-i="i_sub">No terminal needed.</p>
@@ -167,8 +222,8 @@ footer{border-top:1px solid var(--line);padding:34px 0;color:var(--dim);font-siz
 
 <script>
 const T = {
-de:{h1:'Ein Task. Deine Apps.<br><em>Sonst nichts.</em>',lead:'Eine kleine Menüleisten-App für alle, die von A nach B nach C springen. Schweifst du ab, ruft dich der ganze Bildschirm zurück.',dl:'Für Mac herunterladen',fine:'Kostenlos · Open Source · macOS 26 (Tahoe) oder neuer',task:'Kapitel 3 lernen',goback:'Geh zurück!',focuson:'Kümmere dich um:',backbtn:'Zurück zur Aufgabe',hint:'👆 Probier’s aus: Klick im Dock auf eine App ohne grünen Haken.',f_h:'Kleine App. Klares Signal.',f_sub:'Sie sperrt nichts. Kurz nachsehen geht weiterhin, du merkst es nur.',f1h:'Immer im Blick',f1:'Task und Restzeit stehen in der Menüleiste.',f2h:'Sauberer Start',f2:'Beim Start werden alle nicht erlaubten Apps ausgeblendet.',f3h:'Nicht zu übersehen',f3:'Vollbild-Hinweis auf allen Bildschirmen, auch über Vollbild-Apps.',f4h:'Ehrliche Historie',f4:'Zeit pro App, getrennt nach Fokus und Ablenkung.',f5h:'Bleibt auf deinem Mac',f5:'Kein Netzwerk, kein Konto, kein Tracking. Keine Bildschirmaufnahme- oder Bedienungshilfen-Berechtigung.',f6h:'Drei Sprachen',f6:'Englisch, Deutsch und Türkisch, passend zu deinem Mac.',s_h:'So sieht’s aus',s_sub:'Echte Screenshots der App, mit Beispieldaten.',t1:'Task anlegen',t2:'Läuft',t3:'Hinweis',t4:'Historie',i_h:'In einer Minute installiert',i_sub:'Ganz ohne Terminal.',i1:'<a href="https://github.com/maxseidlitz/StayFocused/releases/latest/download/StayFocused.dmg">StayFocused.dmg herunterladen</a> und öffnen.',i2:'<b>StayFocused</b> auf <b>Programme</b> (Applications) ziehen.',i3:'Aus Programme öffnen. macOS meldet, dass es die App nicht überprüfen kann: <b>Fertig</b> klicken (nicht „In den Papierkorb“).',i4:'<b>Systemeinstellungen → Datenschutz &amp; Sicherheit</b> öffnen, nach unten scrollen, <b>Dennoch öffnen</b> klicken. Fertig: Oben in der Menüleiste sitzt ◎. Die App nutzt die Sprache deines Macs.',i_note:'Warum Schritt 3 und 4? Die App ist nicht von Apple notarisiert (dafür braucht man ein kostenpflichtiges Entwicklerkonto), deshalb fragt macOS einmal nach. Die DMG baut GitHub Actions aus dem öffentlichen Quellcode.',c_h:'Deine nächsten 25 Minuten gehören einer Sache.',src:'Quellcode auf GitHub'},
-tr:{h1:'Tek görev. Kendi uygulamaların.<br><em>Başka hiçbir şey.</em>',lead:'A\'dan B\'ye, B\'den C\'ye atlayanlar için küçük bir Mac menü çubuğu uygulaması. Dikkatin dağılırsa tüm ekran seni geri çağırır.',dl:'Mac için indir',fine:'Ücretsiz · açık kaynak · macOS 26 (Tahoe) veya üzeri',task:'3. bölümü çalış',goback:'Geri dön!',focuson:'Odaklan:',backbtn:'Göreve dön',hint:'👆 Dene: Dock\'ta yeşil işareti olmayan bir uygulamaya tıkla.',f_h:'Küçük uygulama. Net sinyal.',f_sub:'Hiçbir şeyi kilitlemez. Kısaca bakabilirsin, sadece farkında olursun.',f1h:'Hep gözünün önünde',f1:'Görev ve kalan süre menü çubuğunda durur.',f2h:'Temiz başlangıç',f2:'Başlarken izin vermediğin tüm uygulamalar gizlenir.',f3h:'Gözden kaçmaz',f3:'Tüm ekranlarda, tam ekran uygulamaların üzerinde bile uyarı.',f4h:'Dürüst geçmiş',f4:'Uygulama başına süre, odak ve dağınıklık ayrı.',f5h:'Mac\'inde kalır',f5:'Ağ yok, hesap yok, izleme yok. Ekran kaydı veya erişilebilirlik izni istemez.',f6h:'Üç dil',f6:'İngilizce, Almanca ve Türkçe, Mac\'ine uygun.',s_h:'Nasıl görünüyor?',s_sub:'Uygulamadan gerçek ekran görüntüleri, örnek verilerle.',t1:'Yeni görev',t2:'Çalışıyor',t3:'Uyarı',t4:'Geçmiş',i_h:'Bir dakikada kurulur',i_sub:'Terminale gerek yok.',i1:'<a href="https://github.com/maxseidlitz/StayFocused/releases/latest/download/StayFocused.dmg">StayFocused.dmg dosyasını indir</a> ve aç.',i2:'<b>StayFocused</b>\'ı <b>Applications</b> (Uygulamalar) klasörüne sürükle.',i3:'Uygulamalar\'dan aç. macOS uygulamayı doğrulayamadığını söyler: <b>Bitti</b>\'ye tıkla (“Çöp Sepeti\'ne Taşı” değil).',i4:'<b>Sistem Ayarları → Gizlilik ve Güvenlik</b> bölümünü aç, aşağı kaydır, <b>Yine de Aç</b>\'a tıkla. Hazır: menü çubuğunda ◎ görünür. Uygulama Mac\'inin dilini kullanır.',i_note:'3. ve 4. adım neden gerekli? Uygulama Apple tarafından onaylanmadı (ücretli geliştirici hesabı gerekir), bu yüzden macOS bir kez sorar. DMG, herkese açık kaynak koddan GitHub Actions ile oluşturulur.',c_h:'Sonraki 25 dakikan tek bir işe ait.',src:'GitHub\'da kaynak kod'}
+de:{h1:'Jetzt eine Sache.<br><em>Der Rest kann warten.</em>',lead:'Eine kleine Mac-App für die Menüleiste, für Köpfe, die von A nach B nach C springen. Schweifst du ab, holt dich dein Bildschirm zurück. Musst du wirklich kurz was nachsehen? Geht, aber bewusst.',quick:'Kurz raus…',breathe:'Atme kurz. Brauchst du das jetzt wirklich?',stay:'Doch dranbleiben',offbtn:'2 Minuten raus',w_h:'Du kennst den Moment.',w_sub:'„Ich schau nur kurz.“',w1:'Erst eine Nachricht, dann ein Tab, dann ein Video. Zwanzig Minuten später weißt du nicht mehr, wofür du dich hingesetzt hast. <b>Das ist keine Charakterschwäche.</b> Vielen, gerade mit ADHS, fällt das Wechseln leicht und der Weg zurück schwer.',w2:'Die meisten Blocker antworten mit einer abgeschlossenen Tür. Wir finden, das geht am Punkt vorbei: Manchmal brauchst du die andere App wirklich. Und eine Sperre, die nervt, wird abgeschaltet.',w3:'Also haben wir das Gegenteil einer Sperre gebaut: <b>jemanden, der dir auf die Schulter tippt.</b> Er merkt es, fragt nach und lässt dich entscheiden.',m_h:'Mission',m:'Aus jedem ungeplanten Wechsel eine bewusste Entscheidung machen.',v_h:'Vision',v:'Ein Computer, der dir hilft, Dinge fertig zu bekommen, ohne dich zu überwachen oder einzusperren.',n_h:'Neu: drei Wege raus aus dem Hin und Her',n_sub:'Für die drei Momente, in denen der Fokus meistens reißt.',n1t:'„Ich schau nur kurz …“',n1h:'Kurz raus',n1:'5 Sekunden durchatmen, nächsten Schritt notieren, dann 2 Minuten frei. Ist die Zeit um, wartet deine Notiz schon auf dich.',n2t:'„Ach, ich muss noch …“',n2h:'Gedanken parken',n2:'<kbd>⌃⌥Leertaste</kbd> drücken, eintippen, Enter. Der Einfall ist sicher, du bleibst, wo du bist. Die Liste bekommst du am Ende des Tasks.',n3t:'„Was wollte ich gerade?“',n3h:'Spring-Radar',n3:'Kein Task, aber du springst wild zwischen Apps? Ein kleiner, freundlicher Hinweis fragt, ob du dir eine Sache aussuchen magst. Nie im Vollbild, jederzeit abschaltbar.',r_h:'Warum es so gebaut ist',r_sub:'Forschung, an der wir uns orientiert haben. Keine davon hat StayFocused selbst getestet.',r1h:'Eine kleine Pause hilft',r1:'Ein kurzer Stopp-Bildschirm brachte Menschen dazu, ablenkende Handy-Apps seltener zu öffnen.',r2h:'Notier, wo du warst',r2:'Ein kurzer Plan vor dem Wechsel lässt weniger vom Kopf an der unfertigen Aufgabe hängen.',r3h:'Zu streng wird abgeschaltet',r3:'Neurodivergente Studierende beschrieben starre Blocker als etwas, das sie irgendwann aufgeben.',r_note:'StayFocused ist ein Fokus-Werkzeug, kein Medizinprodukt. Es diagnostiziert und behandelt kein ADHS.',dl:'Für Mac herunterladen',fine:'Kostenlos · Open Source · macOS 26 (Tahoe) oder neuer',task:'Kapitel 3 lernen',goback:'Geh zurück!',focuson:'Kümmere dich um:',backbtn:'Zurück zur Aufgabe',hint:'👆 Probier’s aus: Klick im Dock auf eine App ohne grünen Haken.',f_h:'Kleine App. Klares Signal.',f_sub:'Sie sperrt nichts. Kurz nachsehen geht weiterhin, du merkst es nur.',f1h:'Immer im Blick',f1:'Task und Restzeit stehen in der Menüleiste.',f2h:'Sauberer Start',f2:'Beim Start werden alle nicht erlaubten Apps ausgeblendet.',f3h:'Nicht zu übersehen',f3:'Vollbild-Hinweis auf allen Bildschirmen, auch über Vollbild-Apps.',f4h:'Ehrliche Historie',f4:'Zeit pro App, getrennt nach Fokus und Ablenkung.',f5h:'Bleibt auf deinem Mac',f5:'Kein Netzwerk, kein Konto, kein Tracking. Keine Bildschirmaufnahme- oder Bedienungshilfen-Berechtigung.',f6h:'Drei Sprachen',f6:'Englisch, Deutsch und Türkisch, passend zu deinem Mac.',s_h:'So sieht’s aus',s_sub:'Echte Screenshots der App, mit Beispieldaten.',t1:'Task anlegen',t2:'Läuft',t3:'Hinweis',t4:'Historie',i_h:'In einer Minute installiert',i_sub:'Ganz ohne Terminal.',i1:'<a href="https://github.com/maxseidlitz/StayFocused/releases/latest/download/StayFocused.dmg">StayFocused.dmg herunterladen</a> und öffnen.',i2:'<b>StayFocused</b> auf <b>Programme</b> (Applications) ziehen.',i3:'Aus Programme öffnen. macOS meldet, dass es die App nicht überprüfen kann: <b>Fertig</b> klicken (nicht „In den Papierkorb“).',i4:'<b>Systemeinstellungen → Datenschutz &amp; Sicherheit</b> öffnen, nach unten scrollen, <b>Dennoch öffnen</b> klicken. Fertig: Oben in der Menüleiste sitzt ◎. Die App nutzt die Sprache deines Macs.',i_note:'Warum Schritt 3 und 4? Die App ist nicht von Apple notarisiert (dafür braucht man ein kostenpflichtiges Entwicklerkonto), deshalb fragt macOS einmal nach. Die DMG baut GitHub Actions aus dem öffentlichen Quellcode.',c_h:'Deine nächsten 25 Minuten gehören einer Sache.',src:'Quellcode auf GitHub'},
+tr:{h1:'Şimdi tek bir iş.<br><em>Gerisi bekleyebilir.</em>',lead:'A\'dan B\'ye, B\'den C\'ye atlayan zihinler için küçük bir Mac menü çubuğu uygulaması. Dağılırsan ekranın seni geri çağırır. Gerçekten bir şeye bakman mı gerek? Bakabilirsin, ama bilerek.',quick:'Kısa mola…',breathe:'Bir nefes al. Buna şimdi gerçekten ihtiyacın var mı?',stay:'Görevde kal',offbtn:'2 dakika mola',w_h:'O anı bilirsin.',w_sub:'“Sadece bir şeye bakacağım.”',w1:'Önce bir mesaj, sonra bir sekme, sonra bir video. Yirmi dakika sonra ne için oturduğunu hatırlamıyorsun. <b>Bu bir karakter kusuru değil.</b> Pek çok kişi için, özellikle DEHB\'de, geçiş yapmak kolay, geri dönmek zor.',w2:'Çoğu engelleyici buna kilitli bir kapıyla cevap verir. Bizce asıl nokta bu değil: bazen o diğer uygulamaya gerçekten ihtiyacın olur. Sinir bozan bir kilit de kapatılır.',w3:'Bu yüzden kilidin tersini yaptık: <b>omzuna dokunan bir arkadaş.</b> Fark eder, sorar ve kararı sana bırakır.',m_h:'Misyon',m:'Her plansız geçişi bilinçli bir seçime dönüştürmek.',v_h:'Vizyon',v:'Seni izlemeden ve kilitlemeden işlerini bitirmene yardım eden bir bilgisayar.',n_h:'Yeni: atlama döngüsünden üç çıkış',n_sub:'Odağın genelde koptuğu üç an için.',n1t:'“Sadece bakacağım…”',n1h:'Kısa mola',n1:'5 saniye nefes, sıradaki adımını not et, sonra 2 dakika serbest. Süre dolunca notun seni bekliyor.',n2t:'“Ha, bir de şunu yapmalıyım…”',n2h:'Düşünce park et',n2:'<kbd>⌃⌥Boşluk</kbd> tuşlarına bas, yaz, Enter. Fikrin güvende, sen yerinde kalıyorsun. Liste görev bitince karşında.',n3t:'“Ne yapıyordum ben?”',n3h:'Zıplama radarı',n3:'Görev yok ama uygulamalar arasında deli gibi mi geçiyorsun? Küçük, dostça bir uyarı tek bir iş seçmeni önerir. Asla tam ekran değil, kolayca kapatılır.',r_h:'Neden böyle tasarlandı',r_sub:'Yararlandığımız araştırmalar. Hiçbiri StayFocused\'ı test etmedi.',r1h:'Küçük bir duraklama işe yarıyor',r1:'Kısa bir durdurma ekranı, insanların dikkat dağıtan telefon uygulamalarını daha az açmasını sağladı.',r2h:'Nerede kaldığını yaz',r2:'Geçmeden önce yapılan kısa bir plan, zihninin daha az kısmını yarım işte bırakır.',r3h:'Fazla katı olan kapatılır',r3:'Nöroçeşitli öğrenciler katı engelleyicileri sonunda bıraktıkları araçlar olarak anlattı.',r_note:'StayFocused bir odak aracıdır, tıbbi ürün değildir. DEHB\'yi teşhis veya tedavi etmez.',dl:'Mac için indir',fine:'Ücretsiz · açık kaynak · macOS 26 (Tahoe) veya üzeri',task:'3. bölümü çalış',goback:'Geri dön!',focuson:'Odaklan:',backbtn:'Göreve dön',hint:'👆 Dene: Dock\'ta yeşil işareti olmayan bir uygulamaya tıkla.',f_h:'Küçük uygulama. Net sinyal.',f_sub:'Hiçbir şeyi kilitlemez. Kısaca bakabilirsin, sadece farkında olursun.',f1h:'Hep gözünün önünde',f1:'Görev ve kalan süre menü çubuğunda durur.',f2h:'Temiz başlangıç',f2:'Başlarken izin vermediğin tüm uygulamalar gizlenir.',f3h:'Gözden kaçmaz',f3:'Tüm ekranlarda, tam ekran uygulamaların üzerinde bile uyarı.',f4h:'Dürüst geçmiş',f4:'Uygulama başına süre, odak ve dağınıklık ayrı.',f5h:'Mac\'inde kalır',f5:'Ağ yok, hesap yok, izleme yok. Ekran kaydı veya erişilebilirlik izni istemez.',f6h:'Üç dil',f6:'İngilizce, Almanca ve Türkçe, Mac\'ine uygun.',s_h:'Nasıl görünüyor?',s_sub:'Uygulamadan gerçek ekran görüntüleri, örnek verilerle.',t1:'Yeni görev',t2:'Çalışıyor',t3:'Uyarı',t4:'Geçmiş',i_h:'Bir dakikada kurulur',i_sub:'Terminale gerek yok.',i1:'<a href="https://github.com/maxseidlitz/StayFocused/releases/latest/download/StayFocused.dmg">StayFocused.dmg dosyasını indir</a> ve aç.',i2:'<b>StayFocused</b>\'ı <b>Applications</b> (Uygulamalar) klasörüne sürükle.',i3:'Uygulamalar\'dan aç. macOS uygulamayı doğrulayamadığını söyler: <b>Bitti</b>\'ye tıkla (“Çöp Sepeti\'ne Taşı” değil).',i4:'<b>Sistem Ayarları → Gizlilik ve Güvenlik</b> bölümünü aç, aşağı kaydır, <b>Yine de Aç</b>\'a tıkla. Hazır: menü çubuğunda ◎ görünür. Uygulama Mac\'inin dilini kullanır.',i_note:'3. ve 4. adım neden gerekli? Uygulama Apple tarafından onaylanmadı (ücretli geliştirici hesabı gerekir), bu yüzden macOS bir kez sorar. DMG, herkese açık kaynak koddan GitHub Actions ile oluşturulur.',c_h:'Sonraki 25 dakikan tek bir işe ait.',src:'GitHub\'da kaynak kod'}
 };
 const $$ = s => [...document.querySelectorAll(s)], $ = s => document.querySelector(s);
 T.en = {}; $$('[data-i]').forEach(e => T.en[e.dataset.i] = e.innerHTML);
@@ -201,15 +256,31 @@ let allowed = '📝 Editor';
 title.textContent = allowed;
 $$('[data-app]').forEach(b => b.onclick = () => {
   title.textContent = b.dataset.app;
+  resetStages();
   const ok = b.classList.contains('ok');
-  if (ok) allowed = b.dataset.app;
-  alarm.classList.toggle('on', !ok);
+  if (ok) { allowed = b.dataset.app; off = 0; }
+  alarm.classList.toggle('on', !ok && off === 0);
 });
-$('#back').onclick = () => { title.textContent = allowed; alarm.classList.remove('on'); };
+function goBack(){ title.textContent = allowed; alarm.classList.remove('on'); }
+let breath = 0, off = 0;
+function resetStages(){ clearInterval(breath); $('#stage1').hidden = false; $('#stage2').hidden = true; }
+$('#back').onclick = goBack;
+$('#stay').onclick = goBack;
+$('#quick').onclick = () => {
+  $('#stage1').hidden = true; $('#stage2').hidden = false;
+  let n = 5; const btn = $('#off'); btn.disabled = true; $('#count').textContent = `(${n})`;
+  breath = setInterval(() => {
+    n -= 1; $('#count').textContent = n > 0 ? `(${n})` : '';
+    if (n <= 0) { clearInterval(breath); btn.disabled = false; }
+  }, 1000);
+};
+$('#off').onclick = () => { off = 120; alarm.classList.remove('on'); };
 let left = 1500;
 setInterval(() => {
   left = left > 0 ? left - 1 : 1500;
-  $('#clock').textContent = String(left / 60 | 0).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0');
+  const mmss = t => String(t / 60 | 0).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
+  if (off > 0 && --off === 0 && title.textContent !== allowed) { resetStages(); alarm.classList.add('on'); }
+  $('#clock').textContent = mmss(left) + (off > 0 ? ` · ☕ ${mmss(off)}` : '');
 }, 1000);
 
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold: .12});

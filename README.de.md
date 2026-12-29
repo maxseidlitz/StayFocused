@@ -37,6 +37,9 @@ Die App nutzt die Sprache deines Macs. Ändern kannst du sie in den Einstellunge
 
 ## Funktionen
 
+- ☕ **Kurz raus:** 5 Sekunden durchatmen, nächsten Schritt notieren, dann bewusst 2 Minuten frei
+- 🅿️ **Gedanken parken:** `⌃⌥Leertaste` speichert den Einfall, die Liste kommt am Ende des Tasks
+- 🐇 **Spring-Radar:** sanfter Hinweis, wenn du ohne Task viel zwischen Apps springst (abschaltbar)
 - 🎯 Task und Restzeit in der Menüleiste, kein Dock-Symbol
 - 🪟 Beim Start und bei „Zurück zur Aufgabe“ werden alle nicht erlaubten Apps ausgeblendet
 - 🚨 Vollbild-Hinweis auf allen Bildschirmen, Klicks neben der Karte gehen durch
