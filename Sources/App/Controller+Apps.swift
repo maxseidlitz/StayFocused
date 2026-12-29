@@ -26,7 +26,10 @@ extension Controller {
         accrue()
         guard var s = session else { return }
         s.toggleAllowed(app)
-        if s.isAllowed(app.id), engine.current?.id == app.id { engine.cancelDetour() }
+        // Beim Dateidialog ("Andere App…") ist diese App vorne: dann zählt die zuletzt vordere
+        if s.isAllowed(app.id), app.id == engine.current?.id ?? previousApp?.bundleIdentifier {
+            engine.cancelDetour()
+        }
         session = s
         history.save(s)
         engine.restartGrace()

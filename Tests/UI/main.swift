@@ -203,6 +203,14 @@ func postLock(_ name: String) {
     DistributedNotificationCenter.default().postNotificationName(
         Notification.Name(name), object: nil, userInfo: nil, deliverImmediately: false)
 }
+// Restzeit aus der Menüleiste, in Sekunden
+func remaining() -> Int? {
+    guard let item = ui.find("Write essay · "),
+          let text = ui.texts(item).first(where: { $0.contains(" · ") }) else { return nil }
+    let parts = text.components(separatedBy: " · ")[1].split(separator: ":").compactMap { Int($0.prefix(2)) }
+    return parts.count == 2 ? parts[0] * 60 + parts[1] : nil
+}
+let beforeLock = remaining()
 postLock("com.apple.screenIsLocked")
 pause(305)
 postLock("com.apple.screenIsUnlocked")
@@ -210,7 +218,9 @@ check("welcome back after lock", ui.wait("Welcome back") != nil)
 shot("13-after-lock")
 check("dismiss after lock", ui.click("Got it"))
 check("open panel after lock", ui.click("Write essay", role: nil))
-check("lock time did not count", ui.find("Write essay · 0") != nil)
+let lost = beforeLock.flatMap { before in remaining().map { before - $0 } }
+print("note seconds counted around the lock: \(lost.map(String.init) ?? "unknown")")
+check("lock time did not count", lost.map { $0 < 45 } == true)
 check("end extended task", ui.click("End task"))
 check("no +10 min after ending", ui.wait("Task ended") != nil && ui.find("+10 min") == nil)
 check("close summary again", ui.click("Done"))
