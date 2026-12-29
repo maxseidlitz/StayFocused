@@ -232,8 +232,8 @@ check("history lists task", listed)
 if !listed {
     print("--- accessibility tree --- (history missing)\n\(ui.dump())")
     print("note hidden \(running.isHidden)")
-    run("/bin/bash", ["-c", "log show --last 2m --style compact --predicate 'eventMessage CONTAINS \"SFDBG\"'"
-        + " | grep SFDBG | sed 's/.*SFDBG/note SFDBG/' | cut -c1-900"])
+    let debug = (try? String(contentsOfFile: "/tmp/sfdbg.log", encoding: .utf8)) ?? "no log file"
+    for line in debug.split(separator: "\n").suffix(12) { print("note SFDBG \(line.prefix(1100))") }
     activate("/Applications/StayFocused.app", wait: 3)
     print("note retry click \(ui.click("History")), lists \(ui.wait("Write essay") != nil)")
 }
