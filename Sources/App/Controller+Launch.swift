@@ -30,10 +30,23 @@ extension Controller {
         observeAway(.user, in: workspace,
                     begin: NSWorkspace.sessionDidResignActiveNotification,
                     end: NSWorkspace.sessionDidBecomeActiveNotification)
-        observeAway(.lock, in: DistributedNotificationCenter.default(),
-                    begin: Notification.Name("com.apple.screenIsLocked"),
-                    end: Notification.Name("com.apple.screenIsUnlocked"))
+        observeLock()
     }
+
+    // Sperre kommt prozessübergreifend. Ohne "deliverImmediately" hält das System die Meldung
+    // zurück, solange diese App nicht aktiv ist – also praktisch immer.
+    private func observeLock() {
+        let center = DistributedNotificationCenter.default()
+        for (name, selector) in [("com.apple.screenIsLocked", #selector(screenLocked)),
+                                 ("com.apple.screenIsUnlocked", #selector(screenUnlocked))] {
+            center.addObserver(self, selector: selector, name: Notification.Name(name), object: nil,
+                               suspensionBehavior: .deliverImmediately)
+        }
+    }
+
+    @objc private func screenLocked() { away(.lock, true) }
+
+    @objc private func screenUnlocked() { away(.lock, false) }
 
     private func observeAway(_ reason: AwayReason,
                              in center: NotificationCenter,
