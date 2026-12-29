@@ -5,11 +5,6 @@ import SwiftUI
 
 extension Controller {
     func showHistory() {
-        sfdbg("showHistory old=\(historyWindow != nil) hidden=\(NSApp.isHidden)")
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
-            let w = self.historyWindow
-            sfdbg("later visible=\(w?.isVisible == true) hidden=\(NSApp.isHidden) active=\(NSApp.isActive) \(w?.frame ?? .zero)")
-        }
         popover.performClose(nil)
         accrue()
         if let session { history.save(session) }
@@ -39,10 +34,4 @@ extension Controller {
         w.makeKeyAndOrderFront(nil)
         return w
     }
-}
-
-func sfdbg(_ line: String) {
-    let url = URL(fileURLWithPath: "/tmp/sfdbg.log")
-    let old = (try? String(contentsOf: url, encoding: .utf8)) ?? ""
-    try? (old + "\(Int(ProcessInfo.processInfo.systemUptime) % 10000) \(line)\n").write(to: url, atomically: true, encoding: .utf8)
 }

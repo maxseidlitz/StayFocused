@@ -42,7 +42,6 @@ func sleepUntilCapture() {
     pause(1)
 }
 
-setvbuf(stdout, nil, _IONBF, 0)
 print("accessibility trusted: \(AXIsProcessTrusted())")
 let history = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
     .appendingPathComponent("StayFocused/history.json")
@@ -222,21 +221,8 @@ check("thought saved exactly once", extended.components(separatedBy: "half typed
 // 14. Historie und Einstellungen
 activate("/Applications/StayFocused.app", wait: 3)
 check("panel reopens", ui.wait("What are you working on") != nil)
-shot("09a-panel")
-let button = ui.find("History", role: "AXButton")
-print("note history button \(button.flatMap(ui.frame).map { "\($0)" } ?? "none"), front \(frontmost())")
 check("open history", ui.click("History"))
-shot("09b-after-click")
-let listed = ui.wait("Write essay") != nil
-check("history lists task", listed)
-if !listed {
-    print("--- accessibility tree --- (history missing)\n\(ui.dump())")
-    print("note hidden \(running.isHidden)")
-    let debug = (try? String(contentsOfFile: "/tmp/sfdbg.log", encoding: .utf8)) ?? "no log file"
-    for line in debug.split(separator: "\n").suffix(12) { print("note SFDBG \(line.prefix(420))") }
-    activate("/Applications/StayFocused.app", wait: 3)
-    print("note retry click \(ui.click("History")), lists \(ui.wait("Write essay") != nil)")
-}
+check("history lists task", ui.wait("Write essay") != nil)
 shot("09-history")
 activate("/Applications/StayFocused.app", wait: 3)
 check("open settings", ui.click("Settings"))

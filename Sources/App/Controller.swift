@@ -47,19 +47,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSWi
 
     func applicationWillTerminate(_ note: Notification) { stop() }
 
-    func applicationDidHide(_ note: Notification) {
-        sfdbg("didHide " + Thread.callStackSymbols.prefix(14).joined(separator: " / "))
-    }
-
-    func popoverWillClose(_ notification: Notification) {
-        let names = Thread.callStackSymbols.dropFirst().prefix(14).map { line in
-            String(line.split(separator: " ", omittingEmptySubsequences: true).dropFirst(3).first?.prefix(60) ?? "")
-        }
-        sfdbg("willClose \(names.joined(separator: " < "))")
-    }
-
     func popoverDidClose(_ notification: Notification) {
-        sfdbg("popoverDidClose active=\(NSApp.isActive)")
         removeClickMonitor()
         popover.contentViewController = nil
         yieldFocus()

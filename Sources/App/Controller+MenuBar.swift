@@ -36,15 +36,16 @@ extension Controller {
     }
 
     private func installClickMonitor() {
-        sfdbg("install monitor, previous=\(clickMonitor != nil)")
-        _ = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .leftMouseUp]) { event in
-            sfdbg("local \(event.type.rawValue) \(event.window.map { "\(type(of: $0)) \($0.frame)" } ?? "nil")")
-            return event
+        clickMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
+            self?.closePanelAfterOutsideClick()
         }
-        clickMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] event in
-            sfdbg("GLOBAL click at \(NSEvent.mouseLocation) win=\(event.windowNumber) active=\(NSApp.isActive)")
-            self?.popover.performClose(nil)
-        }
+    }
+
+    // macOS meldet Klicks ins eigene Panel manchmal auch als "außerhalb" (z. B. wenn die App
+    // gerade erst aktiv wird). Dann darf es nicht zugehen, sonst geht der Klick verloren.
+    private func closePanelAfterOutsideClick() {
+        let frame = popover.contentViewController?.view.window?.frame
+        if frame?.contains(NSEvent.mouseLocation) != true { popover.performClose(nil) }
     }
 
     func removeClickMonitor() {
